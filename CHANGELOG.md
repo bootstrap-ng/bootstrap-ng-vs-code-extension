@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.5 (2026-11-28)
 
 - Fix value completions in a property binding replacing the whole expression, so picking `primary` in `[theme]="'pri'"` gave `[theme]="primary"`. Values now go inside the string literal under the cursor, or are quoted in an empty binding, and other expressions get no value completions.
 - Fix attribute completions offering directives that the element's `type` rules out, such as `bsCheck` and `bsSwitch` on `<input type="radio">`, which then got the misplaced-directive warning.

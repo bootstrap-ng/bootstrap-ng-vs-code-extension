@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.9.6 (2026-11-30)
 
+- Class hovers and completion details show a color swatch beside each color the class sets, like browser DevTools, such as `--bs-bg` and `background-color` in `.bg-primary`. Colors that differ between light and dark mode show both swatches.
 - Class hovers now show every declaration of the class as syntax-highlighted CSS, such as all eight rules of `.visually-hidden`, instead of a one-line summary of the first two.
 
 ## 0.9.5 (2026-11-29)

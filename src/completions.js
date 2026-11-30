@@ -17,6 +17,7 @@ function completion(entry) {
     documentation: entry.documentation,
     end: entry.end,
     filterText: entry.filterText,
+    html: entry.html === true,
     incomplete: entry.incomplete === true,
     insertText: entry.insertText,
     kind: entry.kind,
@@ -296,6 +297,7 @@ function classCompletions(context) {
         detail: entry.detail || "Bootstrap 6",
         documentation: documentationForClass(entry),
         filterText: entry.name,
+        html: true,
         incomplete: true,
         insertText: context.insertQuote
           ? `${context.insertQuote}${entry.name}${context.insertQuote}`

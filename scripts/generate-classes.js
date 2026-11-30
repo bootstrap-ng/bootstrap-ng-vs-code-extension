@@ -2,6 +2,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { evaluateColor, toHex } = require("../src/colors");
 
 const CSS_URL =
   "https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.css";
@@ -395,7 +396,23 @@ function remember(found, name, detail, rank) {
   }
 }
 
+function isRoot(prelude) {
+  return splitSelectors(prelude).every((selector) =>
+    [":host", ":root"].includes(selector.trim()),
+  );
+}
+
 function visitRule(found, prelude, body, conditional) {
+  if (!conditional && isRoot(prelude)) {
+    for (const item of declarationParts(body).map(parseDeclaration)) {
+      if (item?.prop.startsWith("--")) {
+        found.root.set(item.prop, item.value);
+      }
+    }
+
+    return;
+  }
+
   const detail = summarize(body);
   const lines = declarations(body);
 
@@ -461,12 +478,38 @@ function byName(left, right) {
   return left.localeCompare(right, "en", { numeric: true });
 }
 
+/*
+ * Resolve every :root custom property that holds a color, in both color
+ * schemes, so hovers can show swatches without evaluating the whole sheet.
+ * A pair is [light, dark]; a single hex is the same in both.
+ */
+function buildColors(root) {
+  const colors = {};
+
+  for (const name of [...root.keys()].sort()) {
+    const lookup = (variable, context) =>
+      root.has(variable) ? evaluateColor(root.get(variable), context) : null;
+    const [light, dark] = ["light", "dark"].map((scheme) => {
+      const color = evaluateColor(root.get(name), { lookup, scheme });
+
+      return color && toHex(color);
+    });
+
+    if (light && dark) {
+      colors[name] = light === dark ? light : [light, dark];
+    }
+  }
+
+  return colors;
+}
+
 function buildClasses(css) {
   const found = new Map();
 
+  found.root = new Map();
   walk(css, 0, css.length, found);
 
-  return [...found.keys()].sort(byName).map((name) => {
+  const classes = [...found.keys()].sort(byName).map((name) => {
     const { css: lines, detail } = found.get(name);
 
     // A lone declaration the detail already spells out adds nothing.
@@ -479,14 +522,16 @@ function buildClasses(css) {
 
     return { css: lines, detail, name };
   });
+
+  return { classes, colors: buildColors(found.root) };
 }
 
 async function main() {
   const source = process.argv[2] ?? CSS_URL;
   const css = await readSource(source);
-  const classes = buildClasses(css);
+  const { classes, colors } = buildClasses(css);
   const destination = path.join(__dirname, "..", "src", "data", "classes.json");
-  const catalog = { classes, version: VERSION };
+  const catalog = { classes, colors, version: VERSION };
 
   await fs.promises.mkdir(path.dirname(destination), { recursive: true });
   await fs.promises.writeFile(

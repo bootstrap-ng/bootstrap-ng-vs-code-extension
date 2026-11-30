@@ -1,5 +1,6 @@
 "use strict";
 
+const { evaluateColor, splitTopLevel, toHex } = require("./colors");
 const { translate } = require("./l10n");
 
 const DOCS_ROOT = "https://getbootstrap.com/docs/6.0/";
@@ -245,7 +246,8 @@ let loaded = null;
 // Load the class list on first use so activation does not parse it up front.
 function load() {
   if (!loaded) {
-    const list = require("./data/classes.json").classes.map((entry, index) => ({
+    const data = require("./data/classes.json");
+    const list = data.classes.map((entry, index) => ({
       css: entry.css,
       detail: entry.detail,
       name: entry.name,
@@ -254,6 +256,7 @@ function load() {
 
     loaded = {
       byName: new Map(list.map((entry) => [entry.name, entry])),
+      colors: data.colors ?? {},
       list,
     };
   }
@@ -287,8 +290,12 @@ function cssSelector(name) {
   return `.${escaped.replace(/^\d/u, (digit) => `\\3${digit} `)}`;
 }
 
+function cssLines(entry) {
+  return entry.css ?? (entry.detail ? [`${entry.detail};`] : []);
+}
+
 function cssFor(entry) {
-  const lines = entry.css ?? (entry.detail ? [`${entry.detail};`] : []);
+  const lines = cssLines(entry);
 
   if (lines.length === 0) {
     return "";
@@ -299,16 +306,119 @@ function cssFor(entry) {
   return `\`\`\`css\n${cssSelector(entry.name)} {\n${body}\n}\n\`\`\``;
 }
 
+function declarationsOf(entry) {
+  return cssLines(entry)
+    .flatMap((line) => line.split(/;\s*/u))
+    .map((text) => {
+      const split = text.indexOf(":");
+
+      return split > 0
+        ? {
+            prop: text.slice(0, split).trim(),
+            value: text
+              .slice(split + 1)
+              .replace(/\s*!important\s*$/u, "")
+              .trim(),
+          }
+        : null;
+    })
+    .filter((item) => item?.value);
+}
+
+/*
+ * Custom properties set by the class itself win over the :root colors, so
+ * `--bs-bg: var(--bs-primary-bg)` resolves through to the theme color.
+ */
+function colorOf(value, local, scheme) {
+  const { colors } = load();
+  const lookup = (name, context) => {
+    if (local.has(name)) {
+      return evaluateColor(local.get(name), context);
+    }
+
+    const known = colors[name];
+
+    if (!known) {
+      return null;
+    }
+
+    return evaluateColor(
+      Array.isArray(known) ? known[scheme === "dark" ? 1 : 0] : known,
+      context,
+    );
+  };
+  const context = { lookup, scheme };
+  const whole = evaluateColor(value, context);
+
+  if (whole) {
+    return toHex(whole);
+  }
+
+  /*
+   * A shorthand such as `1px solid var(--bs-border-color)`, or a list of
+   * shadows split on commas first so no token keeps a trailing comma.
+   */
+  const parts = splitTopLevel(value, ",").flatMap((item) =>
+    splitTopLevel(item, " "),
+  );
+
+  for (const part of parts) {
+    const color = evaluateColor(part, context);
+
+    if (color) {
+      return toHex(color);
+    }
+  }
+
+  return null;
+}
+
+function swatch(hex) {
+  return `<span style="color:${hex};">■</span>`;
+}
+
+// Like browser DevTools, show a swatch beside each color the class sets.
+function swatchesFor(entry) {
+  const declarations = declarationsOf(entry);
+  const local = new Map(
+    declarations
+      .filter((item) => item.prop.startsWith("--"))
+      .map((item) => [item.prop, item.value]),
+  );
+  const lines = [];
+
+  for (const { prop, value } of declarations) {
+    const light = colorOf(value, local, "light");
+    const dark = colorOf(value, local, "dark");
+
+    if (!light || !dark) {
+      continue;
+    }
+
+    lines.push(
+      light === dark
+        ? `${swatch(light)} \`${prop}\` \`${light}\``
+        : `${swatch(light)}${swatch(dark)} \`${prop}\` \`${light}\` / \`${dark}\``,
+    );
+  }
+
+  return lines.join("  \n");
+}
+
 function documentationForClass(entry) {
   const parts = [`**${entry.name}**`];
   const css = cssFor(entry);
+  entry.swatches ??= swatchesFor(entry);
 
   if (css) {
     parts.push(css);
   }
 
-  parts.push(translate("[Docs]({0})", docsUrl(entry.name)));
+  if (entry.swatches) {
+    parts.push(entry.swatches);
+  }
 
+  parts.push(translate("[Docs]({0})", docsUrl(entry.name)));
   return parts.join("\n\n");
 }
 

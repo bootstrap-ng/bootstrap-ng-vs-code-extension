@@ -7,6 +7,8 @@
     "mypy",
     "nvmrc",
     "offcanvas",
+    "oklab",
+    "oklch",
     "Oliff",
     "Ollama",
     "OVSX",

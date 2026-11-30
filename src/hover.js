@@ -118,7 +118,10 @@ function hoverAt(text, offset, languageId) {
   if (context.kind === "class-name") {
     const entry = classByName(context.prefix);
 
-    return entry ? hoverResult(context, documentationForClass(entry)) : null;
+    // Class hovers carry color swatches as inline HTML.
+    return entry
+      ? { ...hoverResult(context, documentationForClass(entry)), html: true }
+      : null;
   }
 
   if (context.kind === "attribute-name" || context.kind === "attribute-value") {

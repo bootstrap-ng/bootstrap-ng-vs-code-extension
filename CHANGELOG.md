@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Class hovers now show every declaration of the class as syntax-highlighted CSS, such as all eight rules of `.visually-hidden`, instead of a one-line summary of the first two.
+
 ## 0.9.5 (2026-11-29)
 
 - Fix value completions in a property binding replacing the whole expression, so picking `primary` in `[theme]="'pri'"` gave `[theme]="primary"`. Values now go inside the string literal under the cursor, or are quoted in an empty binding, and other expressions get no value completions.

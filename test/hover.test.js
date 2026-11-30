@@ -46,6 +46,45 @@ describe("hover", () => {
     assert.equal(html.slice(hit.start, hit.end), "d-flex");
   });
 
+  it("shows every declaration of a class as highlighted CSS", () => {
+    const html = '<span class="visually-hidden">';
+    const hit = hoverAt(html, at(html, "visually-"), "html");
+
+    assert.ok(
+      hit.markdown.includes(
+        [
+          "```css",
+          ".visually-hidden {",
+          "  width: 1px !important;",
+          "  height: 1px !important;",
+          "  padding: 0 !important;",
+          "  margin: -1px !important;",
+          "  overflow: hidden !important;",
+          "  clip-path: inset(50%) !important;",
+          "  white-space: nowrap !important;",
+          "  border: 0 !important;",
+          "}",
+          "```",
+        ].join("\n"),
+      ),
+      hit.markdown,
+    );
+  });
+
+  it("escapes variant prefixes in the CSS selector", () => {
+    const html = '<div class="md:d-flex">';
+    const hit = hoverAt(html, at(html, "md:d-fl"), "html");
+
+    assert.match(hit.markdown, /\.md\\:d-flex \{\n {2}display: flex;\n\}/u);
+  });
+
+  it("hex-escapes a leading digit in the CSS selector", () => {
+    const html = '<div class="2xl:d-flex">';
+    const hit = hoverAt(html, at(html, "2xl:d-fl"), "html");
+
+    assert.ok(hit.markdown.includes(".\\32 xl\\:d-flex {"), hit.markdown);
+  });
+
   it("describes Bootstrap 6 classes in Angular class bindings", () => {
     const html = `<div [ngClass]="{ 'd-flex': on }" [class.gap-2]="on">`;
     const keyed = hoverAt(html, at(html, "d-fl"), "html");

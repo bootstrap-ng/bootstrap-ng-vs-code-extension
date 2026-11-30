@@ -13,7 +13,7 @@ Commands, settings, diagnostics, hovers, and the import quick fix follow the VS 
 
 - Warnings in the Problems panel when `package.json` depends on `bootstrap` or `bootstrap-ng` `6.0.0-alpha.1`, with a quick fix that updates the version to `6.0.0-alpha.2`.
 - Completions for `bs*` directives, their inputs and outputs, and documented values such as `theme` and `bsButton="outline"`, in HTML templates and inline Angular `template` strings.
-- Completions and hovers for Bootstrap 6 CSS classes in `class` attributes, including responsive variants such as `sm:d-flex` and `md:col-6`.
+- Completions and hovers for Bootstrap 6 CSS classes in `class` attributes, including responsive variants such as `sm:d-flex` and `md:col-6`. Class hovers show the full CSS with a color swatch beside each color, in light and dark mode.
 - Completions for `bootstrap-ng` imports.
 - Hovers with a short description and a link to the docs.
 - Snippets for common components and form controls (`bs-alert`, `bs-dialog`, `bs-form-field`, and others).

@@ -71,6 +71,46 @@ describe("hover", () => {
     );
   });
 
+  it("shows a color swatch beside each color the class sets", () => {
+    const html = '<div class="bg-primary">';
+    const hit = hoverAt(html, at(html, "bg-pri"), "html");
+
+    assert.equal(hit.html, true);
+    assert.ok(
+      hit.markdown.includes(
+        [
+          '<span style="color:#0087fe;">■</span> `--bs-bg` `#0087fe`  ',
+          '<span style="color:#0087fe;">■</span> `background-color` `#0087fe`',
+        ].join("\n"),
+      ),
+      hit.markdown,
+    );
+  });
+
+  it("shows light and dark swatches for a light-dark() color", () => {
+    const html = '<div class="bg-body">';
+    const hit = hoverAt(html, at(html, "bg-bo"), "html");
+
+    assert.match(
+      hit.markdown,
+      /<span style="color:#ffffff;">■<\/span><span style="color:#080a0c;">■<\/span> `--bs-bg` `#ffffff` \/ `#080a0c`/u,
+    );
+  });
+
+  it("takes the first color of a shadow list", () => {
+    const html = '<button class="btn-styled">';
+    const hit = hoverAt(html, at(html, "btn-st"), "html");
+
+    assert.match(hit.markdown, /`--bs-btn-shadow` `#00000026`/u);
+  });
+
+  it("shows no swatches for a class without colors", () => {
+    const html = '<div class="p-3">';
+    const hit = hoverAt(html, at(html, "p-"), "html");
+
+    assert.doesNotMatch(hit.markdown, /<span/u);
+  });
+
   it("escapes variant prefixes in the CSS selector", () => {
     const html = '<div class="md:d-flex">';
     const hit = hoverAt(html, at(html, "md:d-fl"), "html");

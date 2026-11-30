@@ -109,12 +109,19 @@ function diagnosticOptions(document) {
     : options;
 }
 
+// VS Code only renders the color swatches' <span> styles with supportHtml.
+function markdown(text, html) {
+  const value = new vscode.MarkdownString(text);
+  value.supportHtml = html === true;
+  return value;
+}
+
 function toCompletion(document, entry) {
   const kind =
     vscode.CompletionItemKind[entry.kind] ?? vscode.CompletionItemKind.Text;
   const item = new vscode.CompletionItem(entry.label, kind);
   item.detail = entry.detail;
-  item.documentation = new vscode.MarkdownString(entry.documentation);
+  item.documentation = markdown(entry.documentation, entry.html);
   item.filterText = entry.filterText;
   item.insertText = entry.snippet
     ? new vscode.SnippetString(entry.insertText)
@@ -164,7 +171,7 @@ function provideHover(document, position) {
     document.positionAt(hit.end),
   );
 
-  return new vscode.Hover(new vscode.MarkdownString(hit.markdown), range);
+  return new vscode.Hover(markdown(hit.markdown, hit.html), range);
 }
 
 function toDiagnostic(document, item) {

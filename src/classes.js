@@ -246,6 +246,7 @@ let loaded = null;
 function load() {
   if (!loaded) {
     const list = require("./data/classes.json").classes.map((entry, index) => ({
+      css: entry.css,
       detail: entry.detail,
       name: entry.name,
       sortText: String(index).padStart(4, "0"),
@@ -279,11 +280,31 @@ function docsUrl(name) {
   return `${DOCS_ROOT}${match?.[1] ?? ""}`;
 }
 
+// A leading digit must be hex-escaped, as Bootstrap writes `.\32 xl\:d-flex`.
+function cssSelector(name) {
+  const escaped = name.replaceAll(/[^\w-]/gu, (char) => `\\${char}`);
+
+  return `.${escaped.replace(/^\d/u, (digit) => `\\3${digit} `)}`;
+}
+
+function cssFor(entry) {
+  const lines = entry.css ?? (entry.detail ? [`${entry.detail};`] : []);
+
+  if (lines.length === 0) {
+    return "";
+  }
+
+  const body = lines.map((line) => `  ${line.replaceAll("`", "")}`).join("\n");
+
+  return `\`\`\`css\n${cssSelector(entry.name)} {\n${body}\n}\n\`\`\``;
+}
+
 function documentationForClass(entry) {
   const parts = [`**${entry.name}**`];
+  const css = cssFor(entry);
 
-  if (entry.detail) {
-    parts.push(`\`${entry.detail.replaceAll("`", "")}\``);
+  if (css) {
+    parts.push(css);
   }
 
   parts.push(translate("[Docs]({0})", docsUrl(entry.name)));

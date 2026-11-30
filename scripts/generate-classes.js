@@ -316,9 +316,61 @@ function summarize(body) {
     .join("; ");
 }
 
+function formatDeclaration(text) {
+  const trimmed = text.trim();
+  const split = trimmed.indexOf(":");
+
+  if (split <= 0) {
+    return null;
+  }
+
+  const prop = trimmed.slice(0, split).trim();
+  const value = trimmed
+    .slice(split + 1)
+    .trim()
+    .replace(/\s+/gu, " ")
+    .replace(/\s*!\s*important$/u, " !important");
+
+  if (!/^(?:--[A-Za-z_][\w-]*|[A-Za-z-]+)$/u.test(prop) || !value) {
+    return null;
+  }
+
+  return `${prop}: ${value};`;
+}
+
+function declarations(body) {
+  return declarationParts(body).map(formatDeclaration).filter(Boolean);
+}
+
+/*
+ * Keep every declaration from the rules that target the class most directly,
+ * so hovers can show the full CSS rather than the short completion detail.
+ * Rules inside @media, @container or @supports only count when the class has
+ * no unconditional rule, so a container's breakpoint widths do not pile up.
+ */
+function rememberCss(found, name, lines, rank, conditional) {
+  const current = found.get(name);
+  const cssRank = rank * 2 + (conditional ? 1 : 0);
+
+  if (lines.length === 0 || rank > 1 || cssRank > current.cssRank) {
+    return;
+  }
+
+  if (cssRank < current.cssRank) {
+    current.css = [];
+    current.cssRank = cssRank;
+  }
+
+  for (const line of lines) {
+    if (!current.css.includes(line)) {
+      current.css.push(line);
+    }
+  }
+}
+
 function remember(found, name, detail, rank) {
   if (!found.has(name)) {
-    found.set(name, { detail: "", rank: 99 });
+    found.set(name, { css: [], cssRank: 99, detail: "", rank: 99 });
   }
 
   const current = found.get(name);
@@ -328,7 +380,7 @@ function remember(found, name, detail, rank) {
   }
 
   if (rank < current.rank || !current.detail) {
-    found.set(name, { detail, rank });
+    Object.assign(current, { detail, rank });
     return;
   }
 
@@ -339,21 +391,29 @@ function remember(found, name, detail, rank) {
   const combined = `${current.detail}; ${detail}`;
 
   if (combined.length <= 96) {
-    found.set(name, { detail: combined, rank });
+    Object.assign(current, { detail: combined, rank });
   }
 }
 
-function visitRule(found, prelude, body) {
+function visitRule(found, prelude, body, conditional) {
   const detail = summarize(body);
+  const lines = declarations(body);
 
   for (const selector of splitSelectors(prelude)) {
     for (const name of classNamesIn(selector)) {
-      remember(found, name, detail, selectorRank(selector, name));
+      const rank = selectorRank(selector, name);
+
+      remember(found, name, detail, rank);
+      rememberCss(found, name, lines, rank, conditional);
     }
   }
 }
 
-function walk(css, start, end, found) {
+function isConditional(prelude) {
+  return /^@(?!layer\b)/u.test(prelude.trim());
+}
+
+function walk(css, start, end, found, conditional = false) {
   let cursor = start;
 
   while (cursor < end) {
@@ -372,14 +432,18 @@ function walk(css, start, end, found) {
 
     const close = matchingBrace(css, preludeEnd) - 1;
 
+    const prelude = css.slice(cursor, preludeEnd);
+
     if (hasNestedBlock(css, preludeEnd + 1, close)) {
-      walk(css, preludeEnd + 1, close, found);
-    } else {
-      visitRule(
+      walk(
+        css,
+        preludeEnd + 1,
+        close,
         found,
-        css.slice(cursor, preludeEnd),
-        css.slice(preludeEnd + 1, close),
+        conditional || isConditional(prelude),
       );
+    } else {
+      visitRule(found, prelude, css.slice(preludeEnd + 1, close), conditional);
     }
 
     cursor = close + 1;
@@ -402,10 +466,19 @@ function buildClasses(css) {
 
   walk(css, 0, css.length, found);
 
-  return [...found.keys()].sort(byName).map((name) => ({
-    detail: found.get(name).detail,
-    name,
-  }));
+  return [...found.keys()].sort(byName).map((name) => {
+    const { css: lines, detail } = found.get(name);
+
+    // A lone declaration the detail already spells out adds nothing.
+    if (
+      lines.length === 0 ||
+      (lines.length === 1 && lines[0] === `${detail};`)
+    ) {
+      return { detail, name };
+    }
+
+    return { css: lines, detail, name };
+  });
 }
 
 async function main() {

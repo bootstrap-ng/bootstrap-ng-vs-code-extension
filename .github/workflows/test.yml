@@ -2,18 +2,77 @@ name: Tests
 
 on:
   push:
-    branches-ignore:
-      - dependabot/**
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  run:
-    name: Node (.nvmrc) on ubuntu-slim
+  changes:
+    name: Detect changes
     runs-on: ubuntu-slim
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.paths.outputs.code }}
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect non-ignored changes
+        id: paths
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+            head="${{ github.event.pull_request.head.sha }}"
+          else
+            base="${{ github.event.before }}"
+            head="${{ github.sha }}"
+          fi
+
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          changed_files="$RUNNER_TEMP/changed_files.txt"
+          git diff --name-only "$base" "$head" > "$changed_files"
+
+          code=false
+          while IFS= read -r file || [ -n "$file" ]; do
+            [ -z "$file" ] && continue
+            if [[ "$file" == *.md ]]; then
+              continue
+            fi
+            case "$file" in
+              .cspell.json|.markdownlint.json|LICENSE.md) continue ;;
+              .vscode/*) continue ;;
+            esac
+            code=true
+            break
+          done < "$changed_files"
+
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+  run:
+    if: needs.changes.outputs.code == 'true'
+    name: Node (.nvmrc) on ubuntu-slim
+    needs: changes
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
 
     steps:
       - name: Clone repository
@@ -34,7 +93,9 @@ jobs:
         run: npm test
 
   vscode:
+    if: needs.changes.outputs.code == 'true'
     name: VS Code smoke test
+    needs: changes
     runs-on: ubuntu-latest
 
     steps:

@@ -1,6 +1,7 @@
 {
   "**{0}** on `{1}`": "**{0}** su `{1}`",
-  "[Docs]({0})": "[Documentazione]({0})",
+  "[Bootstrap Docs]({0})": "[Documentazione di Bootstrap]({0})",
+  "[Bootstrap-ng Docs]({0})": "[Documentazione di Bootstrap-ng]({0})",
   "Bootstrap 5 {0}=\"{1}\" is handled by {2} in bootstrap-ng.": "In bootstrap-ng, {0}=\"{1}\" di Bootstrap 5 è gestito da {2}.",
   "Change to \"{0}\"": "Cambia in \"{0}\"",
   "Default: `{0}`.": "Predefinito: `{0}`.",

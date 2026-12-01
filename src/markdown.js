@@ -18,7 +18,7 @@ function documentationFor(symbol) {
   }
 
   if (symbol.docUrl) {
-    parts.push(translate("[Docs]({0})", symbol.docUrl));
+    parts.push(translate("[Bootstrap-ng Docs]({0})", symbol.docUrl));
   }
 
   return parts.join("\n\n");
@@ -47,7 +47,7 @@ function inputDocumentation(input, symbol) {
   }
 
   if (symbol.docUrl) {
-    parts.push(translate("[Docs]({0})", symbol.docUrl));
+    parts.push(translate("[Bootstrap-ng Docs]({0})", symbol.docUrl));
   }
 
   return parts.join("\n\n");

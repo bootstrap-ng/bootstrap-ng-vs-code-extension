@@ -1,6 +1,7 @@
 {
   "**{0}** on `{1}`": "`{1}` の **{0}**",
-  "[Docs]({0})": "[ドキュメント]({0})",
+  "[Bootstrap Docs]({0})": "[Bootstrap ドキュメント]({0})",
+  "[Bootstrap-ng Docs]({0})": "[Bootstrap-ng ドキュメント]({0})",
   "Bootstrap 5 {0}=\"{1}\" is handled by {2} in bootstrap-ng.": "Bootstrap 5 の {0}=\"{1}\" は、bootstrap-ng では {2} で扱います。",
   "Change to \"{0}\"": "\"{0}\" に変更",
   "Default: `{0}`.": "既定値: `{0}`。",

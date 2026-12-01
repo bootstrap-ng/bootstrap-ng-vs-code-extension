@@ -41,7 +41,7 @@
     "lint-js": "eslint .",
     "lint-js:fix": "eslint . --fix",
     "package": "npm run vscode:prepublish && vsce package",
-    "prettier": "prettier --write \"**/*.{css,js,json,md,mjs,yml}\"",
+    "prettier": "prettier --write \"**/*.{css,js,json,md,mjs,ts,yml}\"",
     "spellcheck": "npx cspell \"**/*.{html,js,json,md,yml}\"",
     "test": "npm run compile && node --check out/extension.js && node --test \"test/**/*.test.js\"",
     "test:vscode": "npm run compile && node test/vscode/run.js",

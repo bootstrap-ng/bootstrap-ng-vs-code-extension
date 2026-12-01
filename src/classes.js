@@ -418,7 +418,7 @@ function documentationForClass(entry) {
     parts.push(entry.swatches);
   }
 
-  parts.push(translate("[Docs]({0})", docsUrl(entry.name)));
+  parts.push(translate("[Bootstrap Docs]({0})", docsUrl(entry.name)));
   return parts.join("\n\n");
 }
 

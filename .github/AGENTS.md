@@ -12,5 +12,6 @@
 
 - GitHub Actions updates should be grouped and updated monthly.
 - npm packages should be grouped and updated monthly.
+- Limit number of Dependabot PRs to be open to 1.
 - Dependabot config should be formatted with Prettier.
 - Dependencies should have a cooldown period of 7 days.

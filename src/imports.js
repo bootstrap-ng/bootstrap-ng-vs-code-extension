@@ -1,6 +1,7 @@
 "use strict";
 
 const { index } = require("./catalog");
+const { coveredByListedGroups } = require("./import-groups");
 const {
   componentTemplateRanges,
   componentsIn,
@@ -371,7 +372,8 @@ function componentImportsEdit(tsText, names, component) {
 /*
  * Which directives a component's imports already provide. An imports value
  * that is not an array literal, a spread, or BOOTSTRAP_NG can provide any
- * directive, so the component counts as importing all of them.
+ * directive, so the component counts as importing all of them. Group constants
+ * such as BS_FORMS count as importing every member in import-groups.json.
  */
 function componentResolver(tsText, component, imported) {
   const property = findProperty(
@@ -383,13 +385,16 @@ function componentResolver(tsText, component, imported) {
   );
   const array = importsArrayIn(tsText, component);
   const listed = new Set(array ? identifiers(array.body) : []);
+  const groupCoverage = coveredByListedGroups(imported, listed);
   const all =
     (property !== -1 && !array) ||
     Boolean(array && withoutComments(array.body).includes("...")) ||
     (imported.has("BOOTSTRAP_NG") && listed.has(imported.get("BOOTSTRAP_NG")));
 
   return (name) =>
-    all || (imported.has(name) && listed.has(imported.get(name)));
+    all ||
+    groupCoverage.has(name) ||
+    (imported.has(name) && listed.has(imported.get(name)));
 }
 
 function pendingImports(tsText, classNames, options = {}) {

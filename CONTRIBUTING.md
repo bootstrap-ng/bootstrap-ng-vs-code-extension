@@ -55,6 +55,7 @@ On Linux without a display, run the smoke test with `xvfb-run -a npm run test:vs
 
 ```sh
 node scripts/generate-catalog.js   # from the bootstrap-ng docs
+node scripts/generate-import-groups.js   # BS_* group constants from bootstrap-ng types
 node scripts/generate-classes.js   # from the Bootstrap CSS on jsDelivr
 ```
 

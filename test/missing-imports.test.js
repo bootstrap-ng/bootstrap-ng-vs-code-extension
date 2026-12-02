@@ -110,6 +110,43 @@ describe("missing import diagnostics", () => {
     assert.deepEqual(missing(source), []);
   });
 
+  it("treats BS_FORMS in the imports array as importing every member directive", () => {
+    const source = INLINE.replace("import { BsButton }", "import { BS_FORMS }")
+      .replace("imports: [BsButton]", "imports: [BS_FORMS]")
+      .replace(
+        /template: `[^`]+`,/u,
+        'template: `<div bsFormField><input type="checkbox" bsCheck /><label bsLabel>Remember</label></div>`,',
+      );
+
+    assert.deepEqual(missing(source), []);
+  });
+
+  it("matches BS_FORMS by its local name when renamed", () => {
+    const source = INLINE.replace(
+      "import { BsButton }",
+      "import { BS_FORMS as forms }",
+    )
+      .replace("imports: [BsButton]", "imports: [forms]")
+      .replace(
+        /template: `[^`]+`,/u,
+        "template: `<textarea bsFormControl></textarea>`,",
+      );
+
+    assert.deepEqual(missing(source), []);
+  });
+
+  it("does not quick-fix members already covered by BS_FORMS", () => {
+    const source = INLINE.replace("import { BsButton }", "import { BS_FORMS }")
+      .replace("imports: [BsButton]", "imports: [BS_FORMS]")
+      .replace(
+        /template: `[^`]+`,/u,
+        "template: `<textarea bsFormControl></textarea>`,",
+      );
+
+    assert.deepEqual(missing(source), []);
+    assert.deepEqual(buildImportEdits(source, ["BsFormControl"]), []);
+  });
+
   it("stays quiet when the imports come from a constant or a spread", () => {
     const constant = INLINE.replace("imports: [BsButton]", "imports: SHARED");
     const spread = INLINE.replace(

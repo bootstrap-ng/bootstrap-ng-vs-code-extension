@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix false missing-import warnings, and a quick fix that added duplicate imports, when a component lists a bootstrap-ng group constant such as `BS_FORMS` instead of each directive separately.
+
 ## 0.9.6 (2026-11-30)
 
 - Class hovers and completion details show a color swatch beside each color the class sets, like browser DevTools, such as `--bs-bg` and `background-color` in `.bg-primary`. Colors that differ between light and dark mode show both swatches.

@@ -52,7 +52,10 @@
       "exportAs": null,
       "inputs": [],
       "kind": "constant",
-      "members": ["BsBreadcrumb", "BsBreadcrumbLink"],
+      "members": [
+        "BsBreadcrumb",
+        "BsBreadcrumbLink"
+      ],
       "name": "BS_BREADCRUMB",
       "outputs": [],
       "selector": null,
@@ -66,7 +69,10 @@
       "exportAs": null,
       "inputs": [],
       "kind": "constant",
-      "members": ["BsButtonGroup", "BsButtonToolbar"],
+      "members": [
+        "BsButtonGroup",
+        "BsButtonToolbar"
+      ],
       "name": "BS_BUTTON_GROUP",
       "outputs": [],
       "selector": null,
@@ -101,7 +107,10 @@
       "exportAs": null,
       "inputs": [],
       "kind": "constant",
-      "members": ["BsCollapse", "BsCollapseToggle"],
+      "members": [
+        "BsCollapse",
+        "BsCollapseToggle"
+      ],
       "name": "BS_COLLAPSE",
       "outputs": [],
       "selector": null,
@@ -115,7 +124,10 @@
       "exportAs": null,
       "inputs": [],
       "kind": "constant",
-      "members": ["BsDialog", "BsDialogClose"],
+      "members": [
+        "BsDialog",
+        "BsDialogClose"
+      ],
       "name": "BS_DIALOG",
       "outputs": [],
       "selector": null,
@@ -129,7 +141,11 @@
       "exportAs": null,
       "inputs": [],
       "kind": "constant",
-      "members": ["BsDialogClose", "BsDrawer", "BsDrawerToggle"],
+      "members": [
+        "BsDialogClose",
+        "BsDrawer",
+        "BsDrawerToggle"
+      ],
       "name": "BS_DRAWER",
       "outputs": [],
       "selector": null,
@@ -197,7 +213,10 @@
       "exportAs": null,
       "inputs": [],
       "kind": "constant",
-      "members": ["BsListGroup", "BsListGroupItem"],
+      "members": [
+        "BsListGroup",
+        "BsListGroupItem"
+      ],
       "name": "BS_LIST_GROUP",
       "outputs": [],
       "selector": null,
@@ -211,7 +230,11 @@
       "exportAs": null,
       "inputs": [],
       "kind": "constant",
-      "members": ["BsMenu", "BsMenuToggle", "BsSubmenu"],
+      "members": [
+        "BsMenu",
+        "BsMenuToggle",
+        "BsSubmenu"
+      ],
       "name": "BS_MENU",
       "outputs": [],
       "selector": null,
@@ -225,7 +248,11 @@
       "exportAs": null,
       "inputs": [],
       "kind": "constant",
-      "members": ["BsNav", "BsNavLink", "BsNavOverflow"],
+      "members": [
+        "BsNav",
+        "BsNavLink",
+        "BsNavOverflow"
+      ],
       "name": "BS_NAV",
       "outputs": [],
       "selector": null,
@@ -239,7 +266,10 @@
       "exportAs": null,
       "inputs": [],
       "kind": "constant",
-      "members": ["BsProgress", "BsProgressStacked"],
+      "members": [
+        "BsProgress",
+        "BsProgressStacked"
+      ],
       "name": "BS_PROGRESS",
       "outputs": [],
       "selector": null,
@@ -253,7 +283,10 @@
       "exportAs": null,
       "inputs": [],
       "kind": "constant",
-      "members": ["BsStepper", "BsStepperItem"],
+      "members": [
+        "BsStepper",
+        "BsStepperItem"
+      ],
       "name": "BS_STEPPER",
       "outputs": [],
       "selector": null,
@@ -267,7 +300,12 @@
       "exportAs": null,
       "inputs": [],
       "kind": "constant",
-      "members": ["BsTab", "BsTabContent", "BsTabPane", "BsTabs"],
+      "members": [
+        "BsTab",
+        "BsTabContent",
+        "BsTabPane",
+        "BsTabs"
+      ],
       "name": "BS_TABS",
       "outputs": [],
       "selector": null,
@@ -281,7 +319,10 @@
       "exportAs": null,
       "inputs": [],
       "kind": "constant",
-      "members": ["BsToast", "BsToastClose"],
+      "members": [
+        "BsToast",
+        "BsToastClose"
+      ],
       "name": "BS_TOAST",
       "outputs": [],
       "selector": null,
@@ -289,7 +330,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsAccordion"],
+      "attributes": [
+        "bsAccordion"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/accordion/#api",
       "entry": "accordion",
       "exportAs": "bsAccordion",
@@ -319,7 +362,10 @@
           "model": false,
           "name": "size",
           "type": "'sm' | 'md'",
-          "values": ["sm", "md"]
+          "values": [
+            "sm",
+            "md"
+          ]
         },
         {
           "boolean": true,
@@ -357,7 +403,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsAccordionBody"],
+      "attributes": [
+        "bsAccordionBody"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/accordion/#api",
       "entry": "accordion",
       "exportAs": null,
@@ -370,7 +418,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsAccordionHeader"],
+      "attributes": [
+        "bsAccordionHeader"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/accordion/#api",
       "entry": "accordion",
       "exportAs": null,
@@ -380,10 +430,14 @@
       "outputs": [],
       "selector": "summary[bsAccordionHeader]",
       "summary": "Vertically collapsing sections built on native <details> and <summary> elements.",
-      "tags": ["summary"]
+      "tags": [
+        "summary"
+      ]
     },
     {
-      "attributes": ["bsAccordionItem"],
+      "attributes": [
+        "bsAccordionItem"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/accordion/#api",
       "entry": "accordion",
       "exportAs": "bsAccordionItem",
@@ -409,10 +463,14 @@
       ],
       "selector": "details[bsAccordionItem]",
       "summary": "Vertically collapsing sections built on native <details> and <summary> elements.",
-      "tags": ["details"]
+      "tags": [
+        "details"
+      ]
     },
     {
-      "attributes": ["bsAlert"],
+      "attributes": [
+        "bsAlert"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/alert/#api",
       "entry": "alert",
       "exportAs": "bsAlert",
@@ -482,7 +540,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsAvatar"],
+      "attributes": [
+        "bsAvatar"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/avatar/#api",
       "entry": "avatar",
       "exportAs": null,
@@ -512,7 +572,13 @@
           "model": false,
           "name": "size",
           "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
-          "values": ["xs", "sm", "md", "lg", "xl"]
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
         },
         {
           "boolean": false,
@@ -548,7 +614,12 @@
           "model": false,
           "name": "status",
           "type": "'online' | 'offline' | 'busy' | 'away' | null",
-          "values": ["online", "offline", "busy", "away"]
+          "values": [
+            "online",
+            "offline",
+            "busy",
+            "away"
+          ]
         },
         {
           "boolean": false,
@@ -565,10 +636,16 @@
       "outputs": [],
       "selector": "span[bsAvatar], div[bsAvatar], a[bsAvatar]",
       "summary": "Users or entities shown as an image or initials, with sizes, status indicators and stacks.",
-      "tags": ["span", "div", "a"]
+      "tags": [
+        "span",
+        "div",
+        "a"
+      ]
     },
     {
-      "attributes": ["bsBadge"],
+      "attributes": [
+        "bsBadge"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/badge/#api",
       "entry": "badge",
       "exportAs": null,
@@ -598,7 +675,11 @@
           "model": false,
           "name": "variant",
           "type": "'solid' | 'subtle' | 'outline'",
-          "values": ["solid", "subtle", "outline"]
+          "values": [
+            "solid",
+            "subtle",
+            "outline"
+          ]
         },
         {
           "boolean": true,
@@ -618,7 +699,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsBreadcrumb"],
+      "attributes": [
+        "bsBreadcrumb"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/breadcrumb/#api",
       "entry": "breadcrumb",
       "exportAs": "bsBreadcrumb",
@@ -656,10 +739,14 @@
       "outputs": [],
       "selector": "nav[bsBreadcrumb]",
       "summary": "Shows the current page’s location within the site’s hierarchy.",
-      "tags": ["nav"]
+      "tags": [
+        "nav"
+      ]
     },
     {
-      "attributes": ["bsBreadcrumbLink"],
+      "attributes": [
+        "bsBreadcrumbLink"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/breadcrumb/#api",
       "entry": "breadcrumb",
       "exportAs": null,
@@ -669,10 +756,14 @@
       "outputs": [],
       "selector": "ng-template[bsBreadcrumbLink]",
       "summary": "Shows the current page’s location within the site’s hierarchy.",
-      "tags": ["ng-template"]
+      "tags": [
+        "ng-template"
+      ]
     },
     {
-      "attributes": ["bsButton"],
+      "attributes": [
+        "bsButton"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/button/#api",
       "entry": "button",
       "exportAs": null,
@@ -684,7 +775,14 @@
           "model": false,
           "name": "bsButton",
           "type": "'solid' | 'outline' | 'subtle' | 'text' | 'link' | 'base'",
-          "values": ["solid", "outline", "subtle", "text", "link", "base"]
+          "values": [
+            "solid",
+            "outline",
+            "subtle",
+            "text",
+            "link",
+            "base"
+          ]
         },
         {
           "boolean": false,
@@ -711,7 +809,12 @@
           "model": false,
           "name": "size",
           "type": "'xs' | 'sm' | 'md' | 'lg'",
-          "values": ["xs", "sm", "md", "lg"]
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg"
+          ]
         },
         {
           "boolean": true,
@@ -737,10 +840,16 @@
       "outputs": [],
       "selector": "button[bsButton], a[bsButton], input[bsButton]",
       "summary": "Bootstrap button styles for <button>, <a> and <input> elements.",
-      "tags": ["button", "a", "input"]
+      "tags": [
+        "button",
+        "a",
+        "input"
+      ]
     },
     {
-      "attributes": ["bsButtonGroup"],
+      "attributes": [
+        "bsButtonGroup"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/button-group/#api",
       "entry": "button-group",
       "exportAs": null,
@@ -752,7 +861,12 @@
           "model": false,
           "name": "size",
           "type": "'xs' | 'sm' | 'md' | 'lg'",
-          "values": ["xs", "sm", "md", "lg"]
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg"
+          ]
         },
         {
           "boolean": true,
@@ -772,7 +886,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsButtonToolbar"],
+      "attributes": [
+        "bsButtonToolbar"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/button-group/#api",
       "entry": "button-group",
       "exportAs": null,
@@ -785,7 +901,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsCalendar"],
+      "attributes": [
+        "bsCalendar"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/datepicker/#api",
       "entry": "datepicker",
       "exportAs": "bsCalendar",
@@ -806,7 +924,11 @@
           "model": false,
           "name": "selectionMode",
           "type": "'single' | 'multiple' | 'range'",
-          "values": ["single", "multiple", "range"]
+          "values": [
+            "single",
+            "multiple",
+            "range"
+          ]
         },
         {
           "boolean": false,
@@ -869,7 +991,10 @@
           "model": false,
           "name": "weekNumbering",
           "type": "'iso' | 'simple'",
-          "values": ["iso", "simple"]
+          "values": [
+            "iso",
+            "simple"
+          ]
         },
         {
           "boolean": true,
@@ -896,7 +1021,10 @@
           "model": false,
           "name": "colorMode",
           "type": "'light' | 'dark' | null",
-          "values": ["light", "dark"]
+          "values": [
+            "light",
+            "dark"
+          ]
         },
         {
           "boolean": false,
@@ -1017,7 +1145,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsCarousel"],
+      "attributes": [
+        "bsCarousel"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/carousel/#api",
       "entry": "carousel",
       "exportAs": "bsCarousel",
@@ -1065,7 +1195,11 @@
           "model": false,
           "name": "ends",
           "type": "'loop' | 'wrap' | 'stop'",
-          "values": ["loop", "wrap", "stop"]
+          "values": [
+            "loop",
+            "wrap",
+            "stop"
+          ]
         },
         {
           "boolean": true,
@@ -1100,7 +1234,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsCarouselIndicator"],
+      "attributes": [
+        "bsCarouselIndicator"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/carousel/#api",
       "entry": "carousel",
       "exportAs": null,
@@ -1132,11 +1268,23 @@
       "tags": []
     },
     {
-      "attributes": ["bsCarouselItem"],
+      "attributes": [
+        "bsCarouselItem"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/carousel/#api",
       "entry": "carousel",
       "exportAs": "bsCarouselItem",
-      "inputs": [],
+      "inputs": [
+        {
+          "boolean": false,
+          "defaultValue": "n of total",
+          "description": "Accessible label of the slide.",
+          "model": false,
+          "name": "aria-label",
+          "type": "string",
+          "values": []
+        }
+      ],
       "kind": "directive",
       "name": "BsCarouselItem",
       "outputs": [],
@@ -1145,7 +1293,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsCarouselNext"],
+      "attributes": [
+        "bsCarouselNext"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/carousel/#api",
       "entry": "carousel",
       "exportAs": null,
@@ -1158,7 +1308,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsCarouselPlayPause"],
+      "attributes": [
+        "bsCarouselPlayPause"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/carousel/#api",
       "entry": "carousel",
       "exportAs": null,
@@ -1190,7 +1342,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsCarouselPrev"],
+      "attributes": [
+        "bsCarouselPrev"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/carousel/#api",
       "entry": "carousel",
       "exportAs": null,
@@ -1203,7 +1357,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsCheck"],
+      "attributes": [
+        "bsCheck"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/checkbox/#api",
       "entry": "checkbox",
       "exportAs": "bsCheck",
@@ -1233,7 +1389,11 @@
           "model": false,
           "name": "size",
           "type": "'sm' | 'md' | 'lg'",
-          "values": ["sm", "md", "lg"]
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ]
         },
         {
           "boolean": true,
@@ -1260,7 +1420,12 @@
           "model": false,
           "name": "validation",
           "type": "'auto' | 'valid' | 'invalid' | 'none'",
-          "values": ["auto", "valid", "invalid", "none"]
+          "values": [
+            "auto",
+            "valid",
+            "invalid",
+            "none"
+          ]
         }
       ],
       "kind": "directive",
@@ -1274,10 +1439,14 @@
       ],
       "selector": "input[type=checkbox][bsCheck]",
       "summary": "Native checkboxes with theme colors, sizes and an indeterminate state.",
-      "tags": ["input"]
+      "tags": [
+        "input"
+      ]
     },
     {
-      "attributes": ["bsChip"],
+      "attributes": [
+        "bsChip"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/chips/#api",
       "entry": "chips",
       "exportAs": "bsChip",
@@ -1318,7 +1487,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsChipDismiss"],
+      "attributes": [
+        "bsChipDismiss"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/chips/#api",
       "entry": "chips",
       "exportAs": null,
@@ -1338,10 +1509,14 @@
       "outputs": [],
       "selector": "button[bsChipDismiss]",
       "summary": "Small interactive elements for people, places, tags or values, and a chip input for multi-value fields like skills, categories or email recipients.",
-      "tags": ["button"]
+      "tags": [
+        "button"
+      ]
     },
     {
-      "attributes": ["bsChipInput"],
+      "attributes": [
+        "bsChipInput"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/chips/#api",
       "entry": "chips",
       "exportAs": "bsChipInput",
@@ -1452,7 +1627,12 @@
           "model": false,
           "name": "validation",
           "type": "'auto' | 'valid' | 'invalid' | 'none'",
-          "values": ["auto", "valid", "invalid", "none"]
+          "values": [
+            "auto",
+            "valid",
+            "invalid",
+            "none"
+          ]
         },
         {
           "boolean": true,
@@ -1475,10 +1655,14 @@
       ],
       "selector": "div[bsChipInput]",
       "summary": "Small interactive elements for people, places, tags or values, and a chip input for multi-value fields like skills, categories or email recipients.",
-      "tags": ["div"]
+      "tags": [
+        "div"
+      ]
     },
     {
-      "attributes": ["bsCloseButton"],
+      "attributes": [
+        "bsCloseButton"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/close-button/#api",
       "entry": "close-button",
       "exportAs": null,
@@ -1498,10 +1682,14 @@
       "outputs": [],
       "selector": "button[bsCloseButton]",
       "summary": "A generic close button for dialogs, alerts and more.",
-      "tags": ["button"]
+      "tags": [
+        "button"
+      ]
     },
     {
-      "attributes": ["bsCollapse"],
+      "attributes": [
+        "bsCollapse"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/collapse/#api",
       "entry": "collapse",
       "exportAs": "bsCollapse",
@@ -1558,7 +1746,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsCollapseToggle"],
+      "attributes": [
+        "bsCollapseToggle"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/collapse/#api",
       "entry": "collapse",
       "exportAs": null,
@@ -1581,7 +1771,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsCombobox"],
+      "attributes": [
+        "bsCombobox"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/combobox/#api",
       "entry": "combobox",
       "exportAs": "bsCombobox",
@@ -1638,7 +1830,11 @@
           "model": false,
           "name": "size",
           "type": "'sm' | 'md' | 'lg'",
-          "values": ["sm", "md", "lg"]
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ]
         },
         {
           "boolean": false,
@@ -1683,7 +1879,12 @@
           "model": false,
           "name": "validation",
           "type": "'auto' | 'valid' | 'invalid' | 'none'",
-          "values": ["auto", "valid", "invalid", "none"]
+          "values": [
+            "auto",
+            "valid",
+            "invalid",
+            "none"
+          ]
         }
       ],
       "kind": "directive",
@@ -1697,10 +1898,14 @@
       ],
       "selector": "button[bsCombobox]",
       "summary": "A select-like button with rich options, search and multiple selection, built on the menu.",
-      "tags": ["button"]
+      "tags": [
+        "button"
+      ]
     },
     {
-      "attributes": ["bsComboboxMenu"],
+      "attributes": [
+        "bsComboboxMenu"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/combobox/#api",
       "entry": "combobox",
       "exportAs": "bsComboboxMenu",
@@ -1751,7 +1956,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsComboboxNoResults"],
+      "attributes": [
+        "bsComboboxNoResults"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/combobox/#api",
       "entry": "combobox",
       "exportAs": null,
@@ -1764,7 +1971,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsComboboxOption"],
+      "attributes": [
+        "bsComboboxOption"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/combobox/#api",
       "entry": "combobox",
       "exportAs": "bsComboboxOption",
@@ -1802,10 +2011,14 @@
       "outputs": [],
       "selector": "button[bsComboboxOption]",
       "summary": "A select-like button with rich options, search and multiple selection, built on the menu.",
-      "tags": ["button"]
+      "tags": [
+        "button"
+      ]
     },
     {
-      "attributes": ["bsComboboxSearch"],
+      "attributes": [
+        "bsComboboxSearch"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/combobox/#api",
       "entry": "combobox",
       "exportAs": null,
@@ -1815,10 +2028,14 @@
       "outputs": [],
       "selector": "input[bsComboboxSearch]",
       "summary": "A select-like button with rich options, search and multiple selection, built on the menu.",
-      "tags": ["input"]
+      "tags": [
+        "input"
+      ]
     },
     {
-      "attributes": ["bsControl"],
+      "attributes": [
+        "bsControl"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/form-control/#api",
       "entry": "form-control",
       "exportAs": "bsControl",
@@ -1839,7 +2056,12 @@
           "model": false,
           "name": "validation",
           "type": "'auto' | 'valid' | 'invalid' | 'none'",
-          "values": ["auto", "valid", "invalid", "none"]
+          "values": [
+            "auto",
+            "valid",
+            "invalid",
+            "none"
+          ]
         }
       ],
       "kind": "directive",
@@ -1850,7 +2072,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsDatepicker"],
+      "attributes": [
+        "bsDatepicker"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/datepicker/#api",
       "entry": "datepicker",
       "exportAs": "bsDatepicker",
@@ -1871,7 +2095,11 @@
           "model": false,
           "name": "selectionMode",
           "type": "'single' | 'multiple' | 'range'",
-          "values": ["single", "multiple", "range"]
+          "values": [
+            "single",
+            "multiple",
+            "range"
+          ]
         },
         {
           "boolean": false,
@@ -1934,7 +2162,10 @@
           "model": false,
           "name": "weekNumbering",
           "type": "'iso' | 'simple'",
-          "values": ["iso", "simple"]
+          "values": [
+            "iso",
+            "simple"
+          ]
         },
         {
           "boolean": true,
@@ -1961,7 +2192,10 @@
           "model": false,
           "name": "colorMode",
           "type": "'light' | 'dark' | null",
-          "values": ["light", "dark"]
+          "values": [
+            "light",
+            "dark"
+          ]
         },
         {
           "boolean": false,
@@ -1971,6 +2205,27 @@
           "name": "dateFormat",
           "type": "Intl.DateTimeFormatOptions | ((date, locale) => string) | null",
           "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Reads a typed date as YYYY-MM-DD, or returns null to fall back to the built-in parsing.",
+          "model": false,
+          "name": "dateParser",
+          "type": "((text, locale) => string | null) | null",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "'revert'",
+          "description": "What happens to typed text that isn’t accepted: put back, or kept with a bsDate form error.",
+          "model": false,
+          "name": "invalidBehavior",
+          "type": "'revert' | 'keep'",
+          "values": [
+            "revert",
+            "keep"
+          ]
         },
         {
           "boolean": false,
@@ -2016,7 +2271,11 @@
           "model": false,
           "name": "size",
           "type": "'sm' | 'md' | 'lg'",
-          "values": ["sm", "md", "lg"]
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ]
         },
         {
           "boolean": true,
@@ -2049,14 +2308,24 @@
           "description": "Emits when the calendar opens or closes.",
           "name": "openChange",
           "type": "boolean"
+        },
+        {
+          "description": "Emits typed text that isn’t accepted, with the reason: 'parse', 'out-of-range', 'disabled' or 'count'.",
+          "name": "textInvalid",
+          "type": "BsDateTextInvalid"
         }
       ],
       "selector": "input[bsDatepicker], button[bsDatepicker]",
       "summary": "A calendar and date picker popup, opened from an input or a button, with range selection, multiple months and more.",
-      "tags": ["input", "button"]
+      "tags": [
+        "input",
+        "button"
+      ]
     },
     {
-      "attributes": ["bsDatepickerDisplay"],
+      "attributes": [
+        "bsDatepickerDisplay"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/datepicker/#api",
       "entry": "datepicker",
       "exportAs": null,
@@ -2069,7 +2338,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsDialog"],
+      "attributes": [
+        "bsDialog"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/dialog/#api",
       "entry": "dialog",
       "exportAs": "bsDialog",
@@ -2099,7 +2370,9 @@
           "model": false,
           "name": "backdrop",
           "type": "boolean | 'static'",
-          "values": ["static"]
+          "values": [
+            "static"
+          ]
         },
         {
           "boolean": true,
@@ -2146,10 +2419,15 @@
       ],
       "selector": "dialog[bsDialog]",
       "summary": "Dialogs built on the native <dialog> element, which replaces Bootstrap’s old modal.",
-      "tags": ["dialog"]
+      "tags": [
+        "dialog"
+      ]
     },
     {
-      "attributes": ["bsDialogClose", "bsDrawerClose"],
+      "attributes": [
+        "bsDialogClose",
+        "bsDrawerClose"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/dialog/#api",
       "entry": "dialog",
       "exportAs": null,
@@ -2188,7 +2466,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsDrawer"],
+      "attributes": [
+        "bsDrawer"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/drawer/#api",
       "entry": "drawer",
       "exportAs": "bsDrawer",
@@ -2200,7 +2480,13 @@
           "model": false,
           "name": "placement",
           "type": "'start' | 'end' | 'top' | 'bottom' | 'fullscreen'",
-          "values": ["start", "end", "top", "bottom", "fullscreen"]
+          "values": [
+            "start",
+            "end",
+            "top",
+            "bottom",
+            "fullscreen"
+          ]
         },
         {
           "boolean": false,
@@ -2209,7 +2495,13 @@
           "model": false,
           "name": "responsive",
           "type": "'sm' | 'md' | 'lg' | 'xl' | '2xl' | null",
-          "values": ["sm", "md", "lg", "xl", "2xl"]
+          "values": [
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl"
+          ]
         },
         {
           "boolean": true,
@@ -2245,7 +2537,9 @@
           "model": false,
           "name": "backdrop",
           "type": "boolean | 'static'",
-          "values": ["static"]
+          "values": [
+            "static"
+          ]
         },
         {
           "boolean": true,
@@ -2301,10 +2595,14 @@
       ],
       "selector": "dialog[bsDrawer]",
       "summary": "A panel that slides in from an edge of the screen, built on the native dialog element. Bootstrap 6’s replacement for offcanvas.",
-      "tags": ["dialog"]
+      "tags": [
+        "dialog"
+      ]
     },
     {
-      "attributes": ["bsDrawerToggle"],
+      "attributes": [
+        "bsDrawerToggle"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/drawer/#api",
       "entry": "drawer",
       "exportAs": null,
@@ -2327,7 +2625,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsFileDropzone"],
+      "attributes": [
+        "bsFileDropzone"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/file-dropzone/#api",
       "entry": "file-dropzone",
       "exportAs": "bsFileDropzone",
@@ -2420,7 +2720,10 @@
           "model": false,
           "name": "capture",
           "type": "'user' | 'environment' | null",
-          "values": ["user", "environment"]
+          "values": [
+            "user",
+            "environment"
+          ]
         },
         {
           "boolean": true,
@@ -2447,7 +2750,11 @@
           "model": false,
           "name": "size",
           "type": "'sm' | 'md' | 'lg'",
-          "values": ["sm", "md", "lg"]
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ]
         },
         {
           "boolean": true,
@@ -2510,7 +2817,12 @@
           "model": false,
           "name": "validation",
           "type": "'auto' | 'valid' | 'invalid' | 'none'",
-          "values": ["auto", "valid", "invalid", "none"]
+          "values": [
+            "auto",
+            "valid",
+            "invalid",
+            "none"
+          ]
         }
       ],
       "kind": "directive",
@@ -2529,10 +2841,14 @@
       ],
       "selector": "div[bsFileDropzone]",
       "summary": "Drag-and-drop file upload built on a native file input, with type and size limits, image previews and a removable file list.",
-      "tags": ["div"]
+      "tags": [
+        "div"
+      ]
     },
     {
-      "attributes": ["bsFormAdorn"],
+      "attributes": [
+        "bsFormAdorn"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/form-adorn/#api",
       "entry": "form-adorn",
       "exportAs": "bsFormAdorn",
@@ -2553,7 +2869,11 @@
           "model": false,
           "name": "size",
           "type": "'sm' | 'md' | 'lg'",
-          "values": ["sm", "md", "lg"]
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ]
         }
       ],
       "kind": "directive",
@@ -2561,10 +2881,14 @@
       "outputs": [],
       "selector": "label[bsFormAdorn]",
       "summary": "Icons and text inside a form control, next to the input.",
-      "tags": ["label"]
+      "tags": [
+        "label"
+      ]
     },
     {
-      "attributes": ["bsFormAdornIcon"],
+      "attributes": [
+        "bsFormAdornIcon"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/form-adorn/#api",
       "entry": "form-adorn",
       "exportAs": null,
@@ -2577,7 +2901,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsFormAdornText"],
+      "attributes": [
+        "bsFormAdornText"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/form-adorn/#api",
       "entry": "form-adorn",
       "exportAs": null,
@@ -2590,7 +2916,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsFormControl"],
+      "attributes": [
+        "bsFormControl"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/form-control/#api",
       "entry": "form-control",
       "exportAs": "bsFormControl",
@@ -2602,7 +2930,11 @@
           "model": false,
           "name": "bsFormControl",
           "type": "'control' | 'plaintext' | 'ghost' | ''",
-          "values": ["control", "plaintext", "ghost"]
+          "values": [
+            "control",
+            "plaintext",
+            "ghost"
+          ]
         },
         {
           "boolean": false,
@@ -2611,7 +2943,11 @@
           "model": false,
           "name": "size",
           "type": "'sm' | 'md' | 'lg' | number",
-          "values": ["sm", "md", "lg"]
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ]
         },
         {
           "boolean": true,
@@ -2656,7 +2992,12 @@
           "model": false,
           "name": "validation",
           "type": "'auto' | 'valid' | 'invalid' | 'none'",
-          "values": ["auto", "valid", "invalid", "none"]
+          "values": [
+            "auto",
+            "valid",
+            "invalid",
+            "none"
+          ]
         }
       ],
       "kind": "directive",
@@ -2670,10 +3011,16 @@
       ],
       "selector": "input[bsFormControl], textarea[bsFormControl], select[bsFormControl]",
       "summary": "Text inputs, textareas and selects with sizes, states and validation styles.",
-      "tags": ["input", "textarea", "select"]
+      "tags": [
+        "input",
+        "textarea",
+        "select"
+      ]
     },
     {
-      "attributes": ["bsFormField"],
+      "attributes": [
+        "bsFormField"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/field/#api",
       "entry": "field",
       "exportAs": "bsFormField",
@@ -2696,7 +3043,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsFormFloating"],
+      "attributes": [
+        "bsFormFloating"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/floating-labels/#api",
       "entry": "floating-labels",
       "exportAs": "bsFormFloating",
@@ -2719,7 +3068,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsFormLabel"],
+      "attributes": [
+        "bsFormLabel"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/field/#api",
       "entry": "field",
       "exportAs": null,
@@ -2729,10 +3080,14 @@
       "outputs": [],
       "selector": "label[bsFormLabel]",
       "summary": "A layout wrapper that places a control’s label, description and validation feedback.",
-      "tags": ["label"]
+      "tags": [
+        "label"
+      ]
     },
     {
-      "attributes": ["bsFormText"],
+      "attributes": [
+        "bsFormText"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/field/#api",
       "entry": "field",
       "exportAs": null,
@@ -2822,7 +3177,9 @@
       ],
       "selector": "bs-icon",
       "summary": "SVG icons from Bootstrap Icons, Font Awesome, Material Symbols, Modus Icons, Phosphor Icons or your own icon set, loaded one at a time and sized and colored like text.",
-      "tags": ["bs-icon"]
+      "tags": [
+        "bs-icon"
+      ]
     },
     {
       "attributes": [],
@@ -2838,7 +3195,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsInputGroup"],
+      "attributes": [
+        "bsInputGroup"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/input-group/#api",
       "entry": "input-group",
       "exportAs": null,
@@ -2850,7 +3209,11 @@
           "model": false,
           "name": "size",
           "type": "'sm' | 'md' | 'lg'",
-          "values": ["sm", "md", "lg"]
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ]
         }
       ],
       "kind": "directive",
@@ -2861,7 +3224,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsInputGroupText"],
+      "attributes": [
+        "bsInputGroupText"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/input-group/#api",
       "entry": "input-group",
       "exportAs": null,
@@ -2874,7 +3239,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsInvalidFeedback"],
+      "attributes": [
+        "bsInvalidFeedback"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/validation/#api",
       "entry": "validation",
       "exportAs": null,
@@ -2906,7 +3273,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsLabel"],
+      "attributes": [
+        "bsLabel"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/field/#api",
       "entry": "field",
       "exportAs": null,
@@ -2916,10 +3285,14 @@
       "outputs": [],
       "selector": "label[bsLabel]",
       "summary": "A layout wrapper that places a control’s label, description and validation feedback.",
-      "tags": ["label"]
+      "tags": [
+        "label"
+      ]
     },
     {
-      "attributes": ["bsListGroup"],
+      "attributes": [
+        "bsListGroup"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/list-group/#api",
       "entry": "list-group",
       "exportAs": null,
@@ -2949,7 +3322,13 @@
           "model": false,
           "name": "horizontal",
           "type": "boolean | 'sm' | 'md' | 'lg' | 'xl' | '2xl'",
-          "values": ["sm", "md", "lg", "xl", "2xl"]
+          "values": [
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl"
+          ]
         }
       ],
       "kind": "directive",
@@ -2960,7 +3339,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsListGroupItem"],
+      "attributes": [
+        "bsListGroupItem"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/list-group/#api",
       "entry": "list-group",
       "exportAs": null,
@@ -3023,7 +3404,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsMenu"],
+      "attributes": [
+        "bsMenu"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/menu/#api",
       "entry": "menu",
       "exportAs": "bsMenu",
@@ -3072,7 +3455,10 @@
           "model": false,
           "name": "strategy",
           "type": "'absolute' | 'fixed'",
-          "values": ["absolute", "fixed"]
+          "values": [
+            "absolute",
+            "fixed"
+          ]
         },
         {
           "boolean": true,
@@ -3081,7 +3467,10 @@
           "model": false,
           "name": "autoClose",
           "type": "boolean | 'inside' | 'outside'",
-          "values": ["inside", "outside"]
+          "values": [
+            "inside",
+            "outside"
+          ]
         },
         {
           "boolean": false,
@@ -3117,7 +3506,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsMenuToggle"],
+      "attributes": [
+        "bsMenuToggle"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/menu/#api",
       "entry": "menu",
       "exportAs": null,
@@ -3140,7 +3531,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsNav"],
+      "attributes": [
+        "bsNav"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/nav/#api",
       "entry": "nav",
       "exportAs": null,
@@ -3152,7 +3545,11 @@
           "model": false,
           "name": "variant",
           "type": "'tabs' | 'pills' | 'underline' | null",
-          "values": ["tabs", "pills", "underline"]
+          "values": [
+            "tabs",
+            "pills",
+            "underline"
+          ]
         },
         {
           "boolean": true,
@@ -3190,7 +3587,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsNavLink"],
+      "attributes": [
+        "bsNavLink"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/nav/#api",
       "entry": "nav",
       "exportAs": null,
@@ -3228,10 +3627,15 @@
       "outputs": [],
       "selector": "a[bsNavLink], button[bsNavLink]",
       "summary": "Navigation lists styled as plain links, tabs, pills or underlines. To switch panels, use tabs instead.",
-      "tags": ["a", "button"]
+      "tags": [
+        "a",
+        "button"
+      ]
     },
     {
-      "attributes": ["bsNavOverflow"],
+      "attributes": [
+        "bsNavOverflow"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/nav-overflow/#api",
       "entry": "nav-overflow",
       "exportAs": "bsNavOverflow",
@@ -3261,7 +3665,10 @@
           "model": false,
           "name": "iconPlacement",
           "type": "'start' | 'end'",
-          "values": ["start", "end"]
+          "values": [
+            "start",
+            "end"
+          ]
         },
         {
           "boolean": false,
@@ -3288,7 +3695,10 @@
           "model": false,
           "name": "menuStrategy",
           "type": "'absolute' | 'fixed'",
-          "values": ["absolute", "fixed"]
+          "values": [
+            "absolute",
+            "fixed"
+          ]
         }
       ],
       "kind": "directive",
@@ -3305,7 +3715,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsOtp"],
+      "attributes": [
+        "bsOtp"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/otp-input/#api",
       "entry": "otp-input",
       "exportAs": "bsOtp",
@@ -3317,7 +3729,11 @@
           "model": false,
           "name": "type",
           "type": "'numeric' | 'alphanumeric' | 'alpha'",
-          "values": ["numeric", "alphanumeric", "alpha"]
+          "values": [
+            "numeric",
+            "alphanumeric",
+            "alpha"
+          ]
         },
         {
           "boolean": true,
@@ -3362,7 +3778,10 @@
           "model": false,
           "name": "size",
           "type": "'sm' | 'lg' | null",
-          "values": ["sm", "lg"]
+          "values": [
+            "sm",
+            "lg"
+          ]
         }
       ],
       "kind": "directive",
@@ -3376,10 +3795,14 @@
       ],
       "selector": "div[bsOtp]",
       "summary": "One-time passwords, PIN codes and verification codes, in a single accessible input drawn as separate slots.",
-      "tags": ["div"]
+      "tags": [
+        "div"
+      ]
     },
     {
-      "attributes": ["bsOtpInput"],
+      "attributes": [
+        "bsOtpInput"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/otp-input/#api",
       "entry": "otp-input",
       "exportAs": "bsOtpInput",
@@ -3418,7 +3841,12 @@
           "model": false,
           "name": "validation",
           "type": "'auto' | 'valid' | 'invalid' | 'none'",
-          "values": ["auto", "valid", "invalid", "none"]
+          "values": [
+            "auto",
+            "valid",
+            "invalid",
+            "none"
+          ]
         }
       ],
       "kind": "directive",
@@ -3426,10 +3854,14 @@
       "outputs": [],
       "selector": "input[bsOtpInput]",
       "summary": "One-time passwords, PIN codes and verification codes, in a single accessible input drawn as separate slots.",
-      "tags": ["input"]
+      "tags": [
+        "input"
+      ]
     },
     {
-      "attributes": ["bsPagination"],
+      "attributes": [
+        "bsPagination"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/pagination/#api",
       "entry": "pagination",
       "exportAs": "bsPagination",
@@ -3468,7 +3900,11 @@
           "model": false,
           "name": "size",
           "type": "'sm' | 'md' | 'lg'",
-          "values": ["sm", "md", "lg"]
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ]
         },
         {
           "boolean": false,
@@ -3536,10 +3972,14 @@
       ],
       "selector": "nav[bsPagination]",
       "summary": "Page navigation for long lists and search results, with previous and next buttons and ellipses when there are many pages.",
-      "tags": ["nav"]
+      "tags": [
+        "nav"
+      ]
     },
     {
-      "attributes": ["bsPlaceholder"],
+      "attributes": [
+        "bsPlaceholder"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/placeholder/#api",
       "entry": "placeholder",
       "exportAs": null,
@@ -3560,7 +4000,12 @@
           "model": false,
           "name": "size",
           "type": "'xs' | 'sm' | 'md' | 'lg'",
-          "values": ["xs", "sm", "md", "lg"]
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg"
+          ]
         }
       ],
       "kind": "directive",
@@ -3584,7 +4029,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsPopover"],
+      "attributes": [
+        "bsPopover"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/popover/#api",
       "entry": "popover",
       "exportAs": "bsPopover",
@@ -3765,10 +4212,14 @@
       "outputs": [],
       "selector": "bs-progress",
       "summary": "Progress bars with labels, themes, stripes and stacking.",
-      "tags": ["bs-progress"]
+      "tags": [
+        "bs-progress"
+      ]
     },
     {
-      "attributes": ["bsProgressStacked"],
+      "attributes": [
+        "bsProgressStacked"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/progress/#api",
       "entry": "progress",
       "exportAs": null,
@@ -3781,7 +4232,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsRadio"],
+      "attributes": [
+        "bsRadio"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/radio/#api",
       "entry": "radio",
       "exportAs": "bsRadio",
@@ -3811,7 +4264,11 @@
           "model": false,
           "name": "size",
           "type": "'sm' | 'md' | 'lg'",
-          "values": ["sm", "md", "lg"]
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ]
         },
         {
           "boolean": false,
@@ -3829,7 +4286,12 @@
           "model": false,
           "name": "validation",
           "type": "'auto' | 'valid' | 'invalid' | 'none'",
-          "values": ["auto", "valid", "invalid", "none"]
+          "values": [
+            "auto",
+            "valid",
+            "invalid",
+            "none"
+          ]
         }
       ],
       "kind": "directive",
@@ -3837,10 +4299,14 @@
       "outputs": [],
       "selector": "input[type=radio][bsRadio]",
       "summary": "Native radios for choosing one option from many.",
-      "tags": ["input"]
+      "tags": [
+        "input"
+      ]
     },
     {
-      "attributes": ["bsRange"],
+      "attributes": [
+        "bsRange"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/range/#api",
       "entry": "range",
       "exportAs": "bsRange",
@@ -3893,10 +4359,14 @@
       ],
       "selector": "div[bsRange]",
       "summary": "Range inputs with a filled track, a value bubble and tick marks.",
-      "tags": ["div"]
+      "tags": [
+        "div"
+      ]
     },
     {
-      "attributes": ["bsRange"],
+      "attributes": [
+        "bsRange"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/range/#api",
       "entry": "range",
       "exportAs": "bsRangeInput",
@@ -3917,7 +4387,12 @@
           "model": false,
           "name": "validation",
           "type": "'auto' | 'valid' | 'invalid' | 'none'",
-          "values": ["auto", "valid", "invalid", "none"]
+          "values": [
+            "auto",
+            "valid",
+            "invalid",
+            "none"
+          ]
         }
       ],
       "kind": "directive",
@@ -3925,10 +4400,14 @@
       "outputs": [],
       "selector": "input[type=range][bsRange]",
       "summary": "Range inputs with a filled track, a value bubble and tick marks.",
-      "tags": ["input"]
+      "tags": [
+        "input"
+      ]
     },
     {
-      "attributes": ["bsRating"],
+      "attributes": [
+        "bsRating"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/rating/#api",
       "entry": "rating",
       "exportAs": "bsRating",
@@ -4012,7 +4491,11 @@
           "model": false,
           "name": "size",
           "type": "'sm' | 'md' | 'lg'",
-          "values": ["sm", "md", "lg"]
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ]
         },
         {
           "boolean": false,
@@ -4039,7 +4522,12 @@
           "model": false,
           "name": "validation",
           "type": "'auto' | 'valid' | 'invalid' | 'none'",
-          "values": ["auto", "valid", "invalid", "none"]
+          "values": [
+            "auto",
+            "valid",
+            "invalid",
+            "none"
+          ]
         }
       ],
       "kind": "directive",
@@ -4053,10 +4541,14 @@
       ],
       "selector": "div[bsRating]",
       "summary": "Star ratings for reviews and feedback, with keyboard support, half stars and a read-only mode for averages.",
-      "tags": ["div"]
+      "tags": [
+        "div"
+      ]
     },
     {
-      "attributes": ["bsRatingStar"],
+      "attributes": [
+        "bsRatingStar"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/rating/#api",
       "entry": "rating",
       "exportAs": null,
@@ -4066,10 +4558,14 @@
       "outputs": [],
       "selector": "ng-template[bsRatingStar]",
       "summary": "Star ratings for reviews and feedback, with keyboard support, half stars and a read-only mode for averages.",
-      "tags": ["ng-template"]
+      "tags": [
+        "ng-template"
+      ]
     },
     {
-      "attributes": ["bsScrollspy"],
+      "attributes": [
+        "bsScrollspy"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/scrollspy/#api",
       "entry": "scrollspy",
       "exportAs": "bsScrollspy",
@@ -4128,7 +4624,10 @@
           "model": false,
           "name": "type",
           "type": "'border' | 'grow'",
-          "values": ["border", "grow"]
+          "values": [
+            "border",
+            "grow"
+          ]
         },
         {
           "boolean": false,
@@ -4137,7 +4636,10 @@
           "model": false,
           "name": "size",
           "type": "'sm' | 'md'",
-          "values": ["sm", "md"]
+          "values": [
+            "sm",
+            "md"
+          ]
         },
         {
           "boolean": false,
@@ -4154,10 +4656,14 @@
       "outputs": [],
       "selector": "bs-spinner",
       "summary": "Loading indicators built with HTML and CSS.",
-      "tags": ["bs-spinner"]
+      "tags": [
+        "bs-spinner"
+      ]
     },
     {
-      "attributes": ["bsStepper"],
+      "attributes": [
+        "bsStepper"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/stepper/#api",
       "entry": "stepper",
       "exportAs": "bsStepper",
@@ -4178,7 +4684,13 @@
           "model": false,
           "name": "horizontal",
           "type": "boolean | 'sm' | 'md' | 'lg' | 'xl' | '2xl'",
-          "values": ["sm", "md", "lg", "xl", "2xl"]
+          "values": [
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl"
+          ]
         }
       ],
       "kind": "directive",
@@ -4195,7 +4707,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsStepperItem"],
+      "attributes": [
+        "bsStepperItem"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/stepper/#api",
       "entry": "stepper",
       "exportAs": null,
@@ -4227,7 +4741,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsStrength"],
+      "attributes": [
+        "bsStrength"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/password-strength/#api",
       "entry": "password-strength",
       "exportAs": "bsStrength",
@@ -4239,7 +4755,12 @@
           "model": false,
           "name": "bsStrength",
           "type": "'weak' | 'fair' | 'good' | 'strong' | ''",
-          "values": ["weak", "fair", "good", "strong"]
+          "values": [
+            "weak",
+            "fair",
+            "good",
+            "strong"
+          ]
         },
         {
           "boolean": false,
@@ -4248,7 +4769,10 @@
           "model": false,
           "name": "variant",
           "type": "'segments' | 'bar'",
-          "values": ["segments", "bar"]
+          "values": [
+            "segments",
+            "bar"
+          ]
         },
         {
           "boolean": false,
@@ -4328,10 +4852,14 @@
       "outputs": [],
       "selector": "div[bsStrength]",
       "summary": "Feedback on password strength, with a segmented meter or a bar that updates as people type.",
-      "tags": ["div"]
+      "tags": [
+        "div"
+      ]
     },
     {
-      "attributes": ["bsStrengthText"],
+      "attributes": [
+        "bsStrengthText"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/password-strength/#api",
       "entry": "password-strength",
       "exportAs": null,
@@ -4354,7 +4882,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsSubmenu"],
+      "attributes": [
+        "bsSubmenu"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/menu/#api",
       "entry": "menu",
       "exportAs": "bsSubmenu",
@@ -4377,7 +4907,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsSwitch"],
+      "attributes": [
+        "bsSwitch"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/switch/#api",
       "entry": "switch",
       "exportAs": "bsSwitch",
@@ -4407,7 +4939,11 @@
           "model": false,
           "name": "size",
           "type": "'sm' | 'md' | 'lg'",
-          "values": ["sm", "md", "lg"]
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ]
         }
       ],
       "kind": "directive",
@@ -4415,10 +4951,14 @@
       "outputs": [],
       "selector": "div[bsSwitch]",
       "summary": "A toggle switch built on a native checkbox.",
-      "tags": ["div"]
+      "tags": [
+        "div"
+      ]
     },
     {
-      "attributes": ["bsSwitch"],
+      "attributes": [
+        "bsSwitch"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/switch/#api",
       "entry": "switch",
       "exportAs": "bsSwitchInput",
@@ -4439,7 +4979,12 @@
           "model": false,
           "name": "validation",
           "type": "'auto' | 'valid' | 'invalid' | 'none'",
-          "values": ["auto", "valid", "invalid", "none"]
+          "values": [
+            "auto",
+            "valid",
+            "invalid",
+            "none"
+          ]
         }
       ],
       "kind": "directive",
@@ -4447,10 +4992,14 @@
       "outputs": [],
       "selector": "input[type=checkbox][bsSwitch]",
       "summary": "A toggle switch built on a native checkbox.",
-      "tags": ["input"]
+      "tags": [
+        "input"
+      ]
     },
     {
-      "attributes": ["bsTab"],
+      "attributes": [
+        "bsTab"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/tab/#api",
       "entry": "tab",
       "exportAs": "bsTab",
@@ -4482,7 +5031,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsTabContent"],
+      "attributes": [
+        "bsTabContent"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/tab/#api",
       "entry": "tab",
       "exportAs": "bsTabContent",
@@ -4514,7 +5065,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsTable"],
+      "attributes": [
+        "bsTable"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/table/#api",
       "entry": "table",
       "exportAs": "bsTable",
@@ -4634,7 +5187,11 @@
           "model": false,
           "name": "selection",
           "type": "'none' | 'single' | 'multiple'",
-          "values": ["none", "single", "multiple"]
+          "values": [
+            "none",
+            "single",
+            "multiple"
+          ]
         },
         {
           "boolean": false,
@@ -4751,7 +5308,10 @@
           "model": false,
           "name": "size",
           "type": "'sm' | 'md'",
-          "values": ["sm", "md"]
+          "values": [
+            "sm",
+            "md"
+          ]
         },
         {
           "boolean": false,
@@ -4898,10 +5458,14 @@
       ],
       "selector": "table[bsTable]",
       "summary": "Data tables on Bootstrap’s table styles, with sorting by one or several columns, search, pagination, row selection, expandable rows, virtual scrolling, and pinned, resizable and reorderable columns.",
-      "tags": ["table"]
+      "tags": [
+        "table"
+      ]
     },
     {
-      "attributes": ["bsTableCell"],
+      "attributes": [
+        "bsTableCell"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/table/#api",
       "entry": "table",
       "exportAs": null,
@@ -4930,7 +5494,9 @@
       "outputs": [],
       "selector": "ng-template[bsTableCell]",
       "summary": "Data tables on Bootstrap’s table styles, with sorting by one or several columns, search, pagination, row selection, expandable rows, virtual scrolling, and pinned, resizable and reorderable columns.",
-      "tags": ["ng-template"]
+      "tags": [
+        "ng-template"
+      ]
     },
     {
       "attributes": [],
@@ -5035,7 +5601,11 @@
           "model": false,
           "name": "align",
           "type": "'start' | 'center' | 'end'",
-          "values": ["start", "center", "end"]
+          "values": [
+            "start",
+            "center",
+            "end"
+          ]
         },
         {
           "boolean": false,
@@ -5053,7 +5623,10 @@
           "model": false,
           "name": "pinned",
           "type": "'start' | 'end'",
-          "values": ["start", "end"]
+          "values": [
+            "start",
+            "end"
+          ]
         }
       ],
       "kind": "type",
@@ -5064,7 +5637,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsTableDetail"],
+      "attributes": [
+        "bsTableDetail"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/table/#api",
       "entry": "table",
       "exportAs": null,
@@ -5084,10 +5659,14 @@
       "outputs": [],
       "selector": "ng-template[bsTableDetail]",
       "summary": "Data tables on Bootstrap’s table styles, with sorting by one or several columns, search, pagination, row selection, expandable rows, virtual scrolling, and pinned, resizable and reorderable columns.",
-      "tags": ["ng-template"]
+      "tags": [
+        "ng-template"
+      ]
     },
     {
-      "attributes": ["bsTableEmpty"],
+      "attributes": [
+        "bsTableEmpty"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/table/#api",
       "entry": "table",
       "exportAs": null,
@@ -5097,10 +5676,14 @@
       "outputs": [],
       "selector": "ng-template[bsTableEmpty]",
       "summary": "Data tables on Bootstrap’s table styles, with sorting by one or several columns, search, pagination, row selection, expandable rows, virtual scrolling, and pinned, resizable and reorderable columns.",
-      "tags": ["ng-template"]
+      "tags": [
+        "ng-template"
+      ]
     },
     {
-      "attributes": ["bsTabPane"],
+      "attributes": [
+        "bsTabPane"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/tab/#api",
       "entry": "tab",
       "exportAs": "bsTabPane",
@@ -5123,7 +5706,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsTabs"],
+      "attributes": [
+        "bsTabs"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/tab/#api",
       "entry": "tab",
       "exportAs": "bsTabs",
@@ -5158,7 +5743,13 @@
       ],
       "kind": "directive",
       "name": "BsTabs",
-      "outputs": [],
+      "outputs": [
+        {
+          "description": "Emits the key of the newly shown tab.",
+          "name": "activeChange",
+          "type": "string | undefined"
+        }
+      ],
       "selector": "[bsTabs]",
       "summary": "Tabbed interfaces built on Bootstrap’s nav styles, with the WAI-ARIA tabs keyboard pattern.",
       "tags": []
@@ -5177,7 +5768,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsToast"],
+      "attributes": [
+        "bsToast"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/toasts/#api",
       "entry": "toasts",
       "exportAs": "bsToast",
@@ -5216,7 +5809,10 @@
           "model": false,
           "name": "live",
           "type": "'polite' | 'assertive'",
-          "values": ["polite", "assertive"]
+          "values": [
+            "polite",
+            "assertive"
+          ]
         },
         {
           "boolean": true,
@@ -5252,7 +5848,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsToastClose"],
+      "attributes": [
+        "bsToastClose"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/toasts/#api",
       "entry": "toasts",
       "exportAs": null,
@@ -5278,7 +5876,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsToggler"],
+      "attributes": [
+        "bsToggler"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/toggler/#api",
       "entry": "toggler",
       "exportAs": "bsToggler",
@@ -5325,7 +5925,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsTooltip"],
+      "attributes": [
+        "bsTooltip"
+      ],
       "docUrl": "https://bootstrap-ng.com/components/tooltip/#api",
       "entry": "tooltip",
       "exportAs": "bsTooltip",
@@ -5414,7 +6016,9 @@
       "tags": []
     },
     {
-      "attributes": ["bsTypeahead"],
+      "attributes": [
+        "bsTypeahead"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/typeahead/#api",
       "entry": "typeahead",
       "exportAs": "bsTypeahead",
@@ -5531,10 +6135,14 @@
       ],
       "selector": "input[bsTypeahead]",
       "summary": "A text input that suggests values while the user types. The user can pick a suggestion or keep their own text.",
-      "tags": ["input"]
+      "tags": [
+        "input"
+      ]
     },
     {
-      "attributes": ["bsValidate"],
+      "attributes": [
+        "bsValidate"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/validation/#api",
       "entry": "validation",
       "exportAs": "bsValidate",
@@ -5546,7 +6154,9 @@
           "model": false,
           "name": "bsValidate",
           "type": "'' | 'valid'",
-          "values": ["valid"]
+          "values": [
+            "valid"
+          ]
         }
       ],
       "kind": "directive",
@@ -5554,10 +6164,14 @@
       "outputs": [],
       "selector": "form[bsValidate]",
       "summary": "Validation styles that follow Angular form state, native constraints or the server.",
-      "tags": ["form"]
+      "tags": [
+        "form"
+      ]
     },
     {
-      "attributes": ["bsValidFeedback"],
+      "attributes": [
+        "bsValidFeedback"
+      ],
       "docUrl": "https://bootstrap-ng.com/forms/validation/#api",
       "entry": "validation",
       "exportAs": null,
@@ -5767,7 +6381,7 @@
       "name": "provideBsDatepickerConfig",
       "outputs": [],
       "selector": null,
-      "summary": "Sets defaults for firstWeekday, monthsCount, weekNumbers, weekNumbering, wareki, locale, dateFormat, placement, calendarLabel, size.",
+      "summary": "Sets defaults for firstWeekday, monthsCount, weekNumbers, weekNumbering, wareki, locale, dateFormat, dateParser, invalidBehavior, placement, calendarLabel, size.",
       "tags": []
     },
     {

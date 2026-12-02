@@ -136,12 +136,17 @@ function conditionHolds(condition, lookup) {
 function createIndex(data) {
   const byAttribute = new Map();
   const byElement = new Map();
+  const byGroup = new Map();
   const byName = new Map();
   const selectors = new Map();
 
   for (const symbol of data.symbols) {
     byName.set(symbol.name, symbol);
     selectors.set(symbol, parseSelector(symbol.selector));
+
+    if (Array.isArray(symbol.members) && symbol.members.length > 0) {
+      byGroup.set(symbol.name, new Set(symbol.members));
+    }
 
     for (const attribute of symbol.attributes) {
       pushMap(byAttribute, attribute, symbol);
@@ -230,6 +235,12 @@ function createIndex(data) {
     },
     canHost,
     directivesFor,
+    element(name) {
+      return byElement.get(name?.toLowerCase()) ?? [];
+    },
+    groupMembers(name) {
+      return byGroup.get(name) ?? null;
+    },
     /*
      * Directives named by an attribute on this element whose selector does not
      * match it, such as `bsButton` on a `div`, so Angular never applies them.
@@ -255,9 +266,6 @@ function createIndex(data) {
       }
 
       return found;
-    },
-    element(name) {
-      return byElement.get(name?.toLowerCase()) ?? [];
     },
     symbol(name) {
       return byName.get(name) ?? null;
@@ -287,6 +295,9 @@ const index = {
   },
   element(name) {
     return load().element(name);
+  },
+  groupMembers(name) {
+    return load().groupMembers(name);
   },
   misplaced(tagName, attributes) {
     return load().misplaced(tagName, attributes);

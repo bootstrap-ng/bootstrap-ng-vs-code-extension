@@ -98,15 +98,19 @@ function componentSource(document) {
 function diagnosticOptions(document) {
   const options = readOptions();
 
-  if (document.languageId !== "html" || !options.validateImports) {
+  if (!options.validateImports) {
     return options;
+  }
+
+  const extra = importOptions(document);
+
+  if (document.languageId !== "html") {
+    return { ...options, ...extra };
   }
 
   const source = componentSource(document);
 
-  return source
-    ? { ...options, ...importOptions(document), componentSource: source }
-    : options;
+  return source ? { ...options, ...extra, componentSource: source } : options;
 }
 
 // VS Code only renders the color swatches' <span> styles with supportHtml.
@@ -468,13 +472,16 @@ async function componentDocument(document) {
 }
 
 function importOptions(document) {
+  const options =
+    document.uri.scheme === "file" ? { filePath: document.uri.fsPath } : {};
+
   if (document.languageId !== "html") {
-    return {};
+    return options;
   }
 
   const templateFile = document.uri.fsPath.split(/[\\/]/u).at(-1);
 
-  return templateFile ? { templateFile } : {};
+  return templateFile ? { ...options, templateFile } : options;
 }
 
 function usedNames(document, target) {
@@ -503,8 +510,10 @@ function directiveAt(document, range) {
   return symbol?.kind === "directive" ? symbol : null;
 }
 
-function missingNames(tsText) {
-  const names = new Set(missingInlineImports(tsText).map((item) => item.name));
+function missingNames(tsText, options) {
+  const names = new Set(
+    missingInlineImports(tsText, options).map((item) => item.name),
+  );
 
   return [...names].sort();
 }
@@ -628,7 +637,7 @@ async function importActions(document, range, context) {
     actions.push(action);
   }
 
-  const fixAllNames = fixAll ? missingNames(target.getText()) : [];
+  const fixAllNames = fixAll ? missingNames(target.getText(), options) : [];
 
   if (fixAllNames.length > 0) {
     const action = new vscode.CodeAction(

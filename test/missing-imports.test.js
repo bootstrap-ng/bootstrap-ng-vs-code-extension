@@ -1,14 +1,19 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 const { describe, it } = require("node:test");
 
 const { diagnose, MISSING_IMPORT_CODE } = require("../src/diagnostics");
+const { parseDeclarationGroups } = require("../src/groups");
 const {
   applyEdits,
   buildImportEdits,
   missingInlineImports,
   missingTemplateImports,
+  pendingImports,
 } = require("../src/imports");
 
 const INLINE = `import { Component } from '@angular/core';
@@ -307,5 +312,201 @@ export class Chips {}
     const source = INLINE.replace("imports: [BsButton],", "standalone: false,");
 
     assert.deepEqual(buildImportEdits(source, ["BsAlert", "BsButton"]), []);
+  });
+
+  it("treats BS_FORMS in imports as providing all form directives", () => {
+    const component = `import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { BS_FORMS } from 'bootstrap-ng';
+
+@Component({
+  selector: 'app-forms-page',
+  imports: [FormsModule, BS_FORMS],
+  templateUrl: './forms-page.html',
+})
+export class FormsPage {}
+`;
+    const html = `<div bsFormField>
+  <label bsFormLabel>Email</label>
+  <input type="email" bsFormControl />
+  <div bsFormText>We never share your email.</div>
+  <input type="checkbox" bsCheck />
+  <label bsLabel>Remember me</label>
+</div>`;
+
+    assert.deepEqual(
+      diagnose(html, "html", {
+        componentSource: component,
+        templateFile: "forms-page.html",
+      }).filter((item) => item.code === MISSING_IMPORT_CODE),
+      [],
+    );
+    assert.deepEqual(
+      pendingImports(
+        component,
+        [
+          "BsCheck",
+          "BsFormControl",
+          "BsFormField",
+          "BsFormLabel",
+          "BsFormText",
+          "BsLabel",
+        ],
+        { templateFile: "forms-page.html" },
+      ),
+      [],
+    );
+    assert.deepEqual(
+      buildImportEdits(component, ["BsCheck", "BsFormField", "BsLabel"], {
+        templateFile: "forms-page.html",
+      }),
+      [],
+    );
+  });
+
+  it("still flags and quick-fixes directives outside an imported group constant", () => {
+    const source = `import { Component } from '@angular/core';
+import { BS_FORMS } from 'bootstrap-ng';
+
+@Component({
+  selector: 'app-forms',
+  imports: [BS_FORMS],
+  template: \`<div bsFormField>
+  <input type="checkbox" bsCheck />
+  <label bsLabel>Remember me</label>
+</div>
+<div bsAlert></div>\`,
+})
+export class Forms {}
+`;
+    const found = missing(source);
+
+    assert.equal(found.length, 1);
+    assert.match(found[0].message, /BsAlert/u);
+    assert.deepEqual(
+      pendingImports(source, ["BsAlert", "BsCheck", "BsFormField", "BsLabel"]),
+      ["BsAlert"],
+    );
+
+    const fixed = applyEdits(
+      source,
+      buildImportEdits(source, [
+        "BsAlert",
+        "BsCheck",
+        "BsFormField",
+        "BsLabel",
+      ]),
+    );
+
+    assert.match(fixed, /import \{ BS_FORMS, BsAlert \} from 'bootstrap-ng';/u);
+    assert.match(fixed, /imports: \[ BS_FORMS, BsAlert \]/u);
+    assert.doesNotMatch(fixed, /BsCheck|BsFormField|BsLabel/u);
+    assert.deepEqual(missing(fixed), []);
+  });
+
+  it("recognizes subpath and renamed group constants and ignores unlisted ones", () => {
+    const tabs = `import { Component } from '@angular/core';
+import { BS_TABS as TABS } from 'bootstrap-ng/tabs';
+
+@Component({
+  selector: 'app-tabs',
+  imports: [TABS],
+  template: \`<div bsTabs><button bsTab>One</button><div bsTabContent><div bsTabPane>Body</div></div></div>\`,
+})
+export class Tabs {}
+`;
+    const drawer = `import { Component } from '@angular/core';
+import { BS_DRAWER } from 'bootstrap-ng/dialog';
+
+@Component({
+  selector: 'app-drawer',
+  imports: [BS_DRAWER],
+  template: \`<button bsDrawerToggle>Open</button><dialog bsDrawer><button bsDrawerClose></button></dialog>\`,
+})
+export class Drawer {}
+`;
+    const unlisted = `import { Component } from '@angular/core';
+import { BS_FORMS } from 'bootstrap-ng';
+
+@Component({
+  selector: 'app-unlisted',
+  imports: [],
+  template: \`<input type="checkbox" bsCheck />\`,
+})
+export class Unlisted {}
+`;
+
+    assert.deepEqual(missing(tabs), []);
+    assert.deepEqual(missing(drawer), []);
+    assert.deepEqual(
+      missingInlineImports(unlisted).map((item) => item.name),
+      ["BsCheck"],
+    );
+  });
+
+  it("parses group constant tuples from bootstrap-ng .d.ts files", () => {
+    const declaration = `
+export declare const BS_DEMO: readonly [typeof BsAlert, typeof i1.BsButton, typeof import("bootstrap-ng").BsBadge,];
+export declare const BS_STRINGS: readonly ['a', 'b'];
+export declare const BOOTSTRAP_NG: readonly [typeof BsAlert];
+`;
+    const groups = parseDeclarationGroups(declaration);
+
+    assert.deepEqual([...(groups.get("BS_DEMO") ?? [])].sort(), [
+      "BsAlert",
+      "BsBadge",
+      "BsButton",
+    ]);
+    assert.equal(groups.has("BS_STRINGS"), false);
+    assert.equal(groups.has("BOOTSTRAP_NG"), false);
+  });
+
+  it("reads new group constants and members from installed bootstrap-ng .d.ts files", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "bootstrap-ng-groups-"));
+
+    try {
+      const typesDir = path.join(root, "node_modules", "bootstrap-ng", "types");
+      const componentFile = path.join(root, "src", "app", "page.ts");
+
+      fs.mkdirSync(typesDir, { recursive: true });
+      fs.mkdirSync(path.dirname(componentFile), { recursive: true });
+      fs.writeFileSync(
+        path.join(root, "node_modules", "bootstrap-ng", "package.json"),
+        JSON.stringify({
+          name: "bootstrap-ng",
+          typings: "types/bootstrap-ng.d.ts",
+          version: "6.0.0-alpha.99",
+        }),
+      );
+      fs.writeFileSync(
+        path.join(typesDir, "bootstrap-ng-custom.d.ts"),
+        "export declare const BS_FEEDBACK: readonly [typeof BsAlert, typeof BsToast];\n",
+      );
+
+      const source = `import { Component } from '@angular/core';
+import { BS_FEEDBACK } from 'bootstrap-ng';
+
+@Component({
+  selector: 'app-page',
+  imports: [BS_FEEDBACK],
+  template: \`<div bsAlert></div><button type="button" bsButton>Go</button>\`,
+})
+export class Page {}
+`;
+      const found = diagnose(source, "typescript", {
+        filePath: componentFile,
+      }).filter((item) => item.code === MISSING_IMPORT_CODE);
+
+      assert.equal(found.length, 1);
+      assert.match(found[0].message, /BsButton/u);
+      assert.deepEqual(
+        pendingImports(source, ["BsAlert", "BsButton"], {
+          filePath: componentFile,
+        }),
+        ["BsButton"],
+      );
+    } finally {
+      fs.rmSync(root, { force: true, recursive: true });
+    }
   });
 });

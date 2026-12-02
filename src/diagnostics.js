@@ -490,6 +490,7 @@ function diagnose(text, languageId, options = {}) {
             text,
             options.componentSource,
             options.templateFile,
+            options,
           )
         : [];
 
@@ -514,7 +515,9 @@ function diagnose(text, languageId, options = {}) {
   }
 
   if (settings.validateImports) {
-    found.push(...missingInlineImports(text).map(missingImportDiagnostic));
+    found.push(
+      ...missingInlineImports(text, options).map(missingImportDiagnostic),
+    );
   }
 
   return found;

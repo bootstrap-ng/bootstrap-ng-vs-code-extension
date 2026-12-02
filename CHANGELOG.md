@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.9.7 (2026-12-02)
 
-- Fix false `missing-import` warnings and duplicate import quick fixes when a component imports a bootstrap-ng group constant such as `BS_FORMS`, `BS_TABS` or `BS_ACCORDION`. Group members are resolved from the installed `bootstrap-ng` `.d.ts` declarations when available and fall back to the bundled catalog.
+- Fix false missing-import warnings and duplicate import quick fixes when a component imports a bootstrap-ng group constant such as `BS_FORMS`, `BS_TABS` or `BS_ACCORDION`. Group members are resolved from the installed `bootstrap-ng` `.d.ts` declarations when available and fall back to the bundled catalog.
+- Hovers label documentation links **Bootstrap Docs** for CSS classes and **Bootstrap-ng Docs** for directives, instead of a single generic link.
 
 ## 0.9.6 (2026-11-30)
 

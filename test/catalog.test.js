@@ -120,4 +120,28 @@ describe("catalog", () => {
       [["bsCheck", "BsCheck"]],
     );
   });
+
+  it("indexes grouped import constants and their directive members", () => {
+    const forms = index.groupMembers("BS_FORMS");
+    const tabs = index.groupMembers("BS_TABS");
+    const drawer = index.groupMembers("BS_DRAWER");
+
+    assert.equal(index.symbol("BS_FORMS").kind, "constant");
+    assert.ok(forms.has("BsFormField"));
+    assert.ok(forms.has("BsCheck"));
+    assert.ok(forms.has("BsLabel"));
+    assert.equal(forms.has("BsTypeahead"), false);
+    assert.equal(forms.has("BsAlert"), false);
+    assert.deepEqual([...tabs].sort(), [
+      "BsTab",
+      "BsTabContent",
+      "BsTabPane",
+      "BsTabs",
+    ]);
+    assert.deepEqual([...drawer].sort(), [
+      "BsDialogClose",
+      "BsDrawer",
+      "BsDrawerToggle",
+    ]);
+  });
 });

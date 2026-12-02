@@ -10,6 +10,9 @@ const {
   templateRange,
 } = require("./angular-component");
 const { parseTags } = require("./context");
+const { groupMembers, resolveGroupMap } = require("./groups");
+
+const GROUP_NAME = /^[A-Z][A-Z0-9_]+$/u;
 
 // Comments in an import list or imports array would otherwise hide the next name.
 function withoutComments(body) {
@@ -368,12 +371,39 @@ function componentImportsEdit(tsText, names, component) {
   return listEdit(array, names);
 }
 
+function groupProvided(imported, listed, options) {
+  const candidates = [];
+
+  for (const [name, local] of imported) {
+    if (name !== "BOOTSTRAP_NG" && GROUP_NAME.test(name) && listed.has(local)) {
+      candidates.push(name);
+    }
+  }
+
+  const provided = new Set();
+
+  if (candidates.length === 0) {
+    return provided;
+  }
+
+  const installed = resolveGroupMap(options);
+
+  for (const name of candidates) {
+    for (const member of groupMembers(name, installed) ?? []) {
+      provided.add(member);
+    }
+  }
+
+  return provided;
+}
+
 /*
  * Which directives a component's imports already provide. An imports value
  * that is not an array literal, a spread, or BOOTSTRAP_NG can provide any
- * directive, so the component counts as importing all of them.
+ * directive, so the component counts as importing all of them. Group constants
+ * such as BS_FORMS or BS_TABS provide each of their member directives.
  */
-function componentResolver(tsText, component, imported) {
+function componentResolver(tsText, component, imported, options = {}) {
   const property = findProperty(
     tsText,
     component.open,
@@ -388,8 +418,15 @@ function componentResolver(tsText, component, imported) {
     Boolean(array && withoutComments(array.body).includes("...")) ||
     (imported.has("BOOTSTRAP_NG") && listed.has(imported.get("BOOTSTRAP_NG")));
 
+  if (all) {
+    return () => true;
+  }
+
+  const provided = groupProvided(imported, listed, options);
+
   return (name) =>
-    all || (imported.has(name) && listed.has(imported.get(name)));
+    provided.has(name) ||
+    (imported.has(name) && listed.has(imported.get(name)));
 }
 
 function pendingImports(tsText, classNames, options = {}) {
@@ -397,7 +434,12 @@ function pendingImports(tsText, classNames, options = {}) {
   const pending = [];
 
   for (const target of assignNames(tsText, classNames, options.templateFile)) {
-    const resolved = componentResolver(tsText, target.component, imported);
+    const resolved = componentResolver(
+      tsText,
+      target.component,
+      imported,
+      options,
+    );
 
     for (const name of target.names) {
       if (!resolved(name) && !pending.includes(name)) {
@@ -415,7 +457,12 @@ function buildImportEdits(tsText, classNames, options = {}) {
   const componentEdits = [];
 
   for (const target of assignNames(tsText, classNames, options.templateFile)) {
-    const resolved = componentResolver(tsText, target.component, imported);
+    const resolved = componentResolver(
+      tsText,
+      target.component,
+      imported,
+      options,
+    );
     const names = target.names.filter((name) => !resolved(name));
 
     for (const name of names) {
@@ -462,8 +509,13 @@ function isStandalone(tsText, component) {
   return !/\btemplateUrl\s*:/u.test(body);
 }
 
-function unresolvedUsages(tsText, component, usages, base) {
-  const resolved = componentResolver(tsText, component, importedNames(tsText));
+function unresolvedUsages(tsText, component, usages, base, options = {}) {
+  const resolved = componentResolver(
+    tsText,
+    component,
+    importedNames(tsText),
+    options,
+  );
 
   return usages
     .filter((usage) => !resolved(usage.name))
@@ -474,7 +526,7 @@ function unresolvedUsages(tsText, component, usages, base) {
     }));
 }
 
-function missingInlineImports(tsText) {
+function missingInlineImports(tsText, options = {}) {
   const missing = [];
 
   for (const component of componentsIn(tsText)) {
@@ -490,6 +542,7 @@ function missingInlineImports(tsText) {
         component,
         directiveUsages(template.content),
         template.start,
+        options,
       ),
     );
   }
@@ -497,7 +550,7 @@ function missingInlineImports(tsText) {
   return missing;
 }
 
-function missingTemplateImports(html, tsText, templateFile) {
+function missingTemplateImports(html, tsText, templateFile, options = {}) {
   if (!templateFile) {
     return [];
   }
@@ -510,7 +563,7 @@ function missingTemplateImports(html, tsText, templateFile) {
     return [];
   }
 
-  return unresolvedUsages(tsText, component, directiveUsages(html), 0);
+  return unresolvedUsages(tsText, component, directiveUsages(html), 0, options);
 }
 
 function applyEdits(text, edits) {

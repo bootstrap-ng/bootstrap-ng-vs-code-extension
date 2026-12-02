@@ -529,6 +529,88 @@ function applySummaries(symbol, summaries) {
   return { ...symbol, summary };
 }
 
+const GROUP_LINK =
+  /^\[`?(?<name>BS_[A-Z0-9_]+)`?\]\((?<url>https:\/\/bootstrap-ng\.com\/[^)]+)\)$/u;
+
+function entryFromImportPath(specifier) {
+  const match = specifier.match(/^bootstrap-ng\/(?<entry>[^/]+)$/u);
+
+  return match ? match.groups.entry : null;
+}
+
+function excludedNames(description) {
+  const match = description.match(/\bexcept\b(?<rest>.*)$/iu);
+
+  if (!match) {
+    return new Set();
+  }
+
+  return new Set(match.groups.rest.match(/\bBs[A-Za-z0-9]+\b/gu) ?? []);
+}
+
+function groupMembersFromCell(contains, docUrl, symbols) {
+  const parts = contains
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  if (
+    parts.length > 0 &&
+    parts.every((part) => /^Bs[A-Za-z0-9]+$/u.test(part))
+  ) {
+    return [...new Set(parts)].sort();
+  }
+
+  if (!docUrl?.includes("/forms/")) {
+    return [];
+  }
+
+  const excluded = excludedNames(contains);
+
+  return [...symbols.values()]
+    .filter(
+      (symbol) =>
+        symbol.kind === "directive" &&
+        symbol.docUrl?.includes("/forms/") &&
+        !excluded.has(symbol.name),
+    )
+    .map((symbol) => symbol.name)
+    .sort();
+}
+
+function groupSymbols(lines, symbols) {
+  const groups = [];
+
+  for (const cells of tableAfter(lines, "### Grouped imports", 3)) {
+    const match = GROUP_LINK.exec(cells[0]);
+
+    if (!match) {
+      continue;
+    }
+
+    const { name, url } = match.groups;
+    const contains = cleanText(cells[2]);
+    const members = groupMembersFromCell(contains, url, symbols);
+
+    if (members.length === 0) {
+      continue;
+    }
+
+    const symbol = blankSymbol(name, "constant");
+    symbol.docUrl = url;
+    symbol.entry = entryFromImportPath(cells[1]);
+    symbol.members = members;
+    symbol.summary = /^Bs[A-Za-z0-9]+(?:\s*,\s*Bs[A-Za-z0-9]+)*$/u.test(
+      contains,
+    )
+      ? `Grouped import for ${contains}.`
+      : `${contains.replace(/\.$/u, "")}.`;
+    groups.push(symbol);
+  }
+
+  return groups;
+}
+
 function pageMeta(page, links) {
   const url = links.get(normalizeTitle(page.title)) ?? null;
 
@@ -542,11 +624,16 @@ function pageMeta(page, links) {
 function buildCatalog(linkMarkdown, fullMarkdown) {
   const links = pageLinks(linkMarkdown);
   const symbols = new Map();
+  let conventionsLines = [];
   let serviceSummaries = new Map();
   const servicesUrl = links.get(normalizeTitle("Services and helpers"));
 
   for (const page of splitPages(fullMarkdown)) {
     const meta = pageMeta(page, links);
+
+    if (page.title === "Conventions") {
+      conventionsLines = page.lines;
+    }
 
     for (const block of symbolBlocks(page.lines)) {
       const symbol = symbolFromBlock(block, meta);
@@ -573,6 +660,10 @@ function buildCatalog(linkMarkdown, fullMarkdown) {
     }
   }
 
+  for (const symbol of groupSymbols(conventionsLines, symbols)) {
+    rememberSymbol(symbols, symbol);
+  }
+
   for (const symbol of configSymbols(fullMarkdown)) {
     rememberSymbol(symbols, symbol);
   }
@@ -592,6 +683,7 @@ function orderSymbol(symbol) {
     exportAs: symbol.exportAs,
     inputs: symbol.inputs,
     kind: symbol.kind,
+    ...(symbol.members ? { members: symbol.members } : {}),
     name: symbol.name,
     outputs: symbol.outputs,
     selector: symbol.selector,

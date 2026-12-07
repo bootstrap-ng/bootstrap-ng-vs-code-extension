@@ -15,6 +15,7 @@ concurrency:
 jobs:
   inline-review:
     runs-on: ubuntu-slim
+    timeout-minutes: 15
     permissions:
       contents: read
       # write lets the review edit its comment and APPROVE clean PRs; approving

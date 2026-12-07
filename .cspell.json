@@ -2,6 +2,7 @@
   "version": "0.2",
   "words": [
     "coliff",
+    "esac",
     "esbenp",
     "hstack",
     "mypy",
@@ -11,7 +12,9 @@
     "oklch",
     "Oliff",
     "Ollama",
+    "ossf",
     "OVSX",
+    "sarif",
     "ssremlin",
     "unparseable",
     "unreviewed",

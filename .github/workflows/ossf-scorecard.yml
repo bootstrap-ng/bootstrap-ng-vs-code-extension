@@ -8,12 +8,17 @@ on:
 
 permissions: read-all
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   analysis:
     name: Scorecard analysis
     runs-on: ubuntu-latest
     # Scorecard only supports the default branch.
     if: github.event.repository.default_branch == github.ref_name
+    timeout-minutes: 15
     permissions:
       security-events: write
       id-token: write

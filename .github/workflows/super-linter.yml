@@ -1,8 +1,8 @@
 name: "Super Linter"
 
+# Pull requests only: with VALIDATE_ALL_CODEBASE false, a run on main after a squash merge
+# would just lint the same diff again.
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
 
@@ -10,15 +10,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   build:
     permissions:
       contents: read
-      issues: write
-      pull-requests: write
       statuses: write
     name: Lint Code Base
     if: ${{ !endsWith(github.actor, '[bot]') }}
@@ -49,6 +47,7 @@ jobs:
           LINTER_RULES_PATH: /
           LOG_LEVEL: NOTICE
           SUPPRESS_POSSUM: true
+          ENABLE_GITHUB_PULL_REQUEST_SUMMARY_COMMENT: false
           VALIDATE_ALL_CODEBASE: false
           VALIDATE_BIOME_FORMAT: false
           VALIDATE_BIOME_LINT: false

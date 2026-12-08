@@ -35,6 +35,47 @@ function identifiers(body) {
   return specifiers(body).map(([name]) => name);
 }
 
+/*
+ * Names an imports array lists, wherever they sit in an entry, so
+ * `forwardRef(() => BsAlert)` lists BsAlert. Members of a namespace import,
+ * such as `bs.BsAlert` after `import * as bs from 'bootstrap-ng'`, are
+ * collected apart, under their own names.
+ */
+function listedNames(body, namespaces = new Set()) {
+  const members = new Set();
+  const names = new Set();
+  // Strings and comments in one pass, so "//" in a URL is not a comment.
+  const code = body.replace(
+    /(?<quote>['"`])(?:\\.|(?!\k<quote>)[^\\])*\k<quote>|\/\*[\s\S]*?\*\/|\/\/[^\n]*/gu,
+    " ",
+  );
+
+  for (const match of code.matchAll(
+    /(?<![\w$.])(?<name>[A-Za-z_$][\w$]*)(?:\s*\.\s*(?<member>[A-Za-z_$][\w$]*))?/gu,
+  )) {
+    const { member, name } = match.groups;
+
+    if (!member) {
+      names.add(name);
+    } else if (namespaces.has(name)) {
+      members.add(member);
+    }
+  }
+
+  return { members, names };
+}
+
+function namespaceImports(tsText) {
+  return new Set(
+    Array.from(
+      tsText.matchAll(
+        /import\s+\*\s+as\s+(?<name>[A-Za-z_$][\w$]*)\s+from\s*['"][^'"\n]+['"]/gu,
+      ),
+      (match) => match.groups.name,
+    ),
+  );
+}
+
 function usageRange(tag, symbol) {
   const attribute = tag.attributes.find((item) =>
     symbol.attributes.includes(item.name),
@@ -336,9 +377,8 @@ function importStatementEdit(tsText, names) {
 }
 
 function listEdit(array, names) {
-  const missing = names.filter(
-    (name) => !identifiers(array.body).includes(name),
-  );
+  const { names: listed } = listedNames(array.body);
+  const missing = names.filter((name) => !listed.has(name));
 
   if (missing.length === 0) {
     return null;
@@ -371,11 +411,17 @@ function componentImportsEdit(tsText, names, component) {
   return listEdit(array, names);
 }
 
-function groupProvided(imported, listed, options) {
+function groupProvided(imported, listed, namespaced, options) {
   const candidates = [];
 
   for (const [name, local] of imported) {
     if (name !== "BOOTSTRAP_NG" && GROUP_NAME.test(name) && listed.has(local)) {
+      candidates.push(name);
+    }
+  }
+
+  for (const name of namespaced) {
+    if (name !== "BOOTSTRAP_NG" && GROUP_NAME.test(name)) {
       candidates.push(name);
     }
   }
@@ -412,20 +458,25 @@ function componentResolver(tsText, component, imported, options = {}) {
     null,
   );
   const array = importsArrayIn(tsText, component);
-  const listed = new Set(array ? identifiers(array.body) : []);
+  const { members: namespaced, names: listed } = array
+    ? listedNames(array.body, namespaceImports(tsText))
+    : { members: new Set(), names: new Set() };
   const all =
     (property !== -1 && !array) ||
     Boolean(array && withoutComments(array.body).includes("...")) ||
-    (imported.has("BOOTSTRAP_NG") && listed.has(imported.get("BOOTSTRAP_NG")));
+    (imported.has("BOOTSTRAP_NG") &&
+      listed.has(imported.get("BOOTSTRAP_NG"))) ||
+    namespaced.has("BOOTSTRAP_NG");
 
   if (all) {
     return () => true;
   }
 
-  const provided = groupProvided(imported, listed, options);
+  const provided = groupProvided(imported, listed, namespaced, options);
 
   return (name) =>
     provided.has(name) ||
+    namespaced.has(name) ||
     (imported.has(name) && listed.has(imported.get(name)));
 }
 

@@ -148,6 +148,31 @@ describe("missing import diagnostics", () => {
     );
   });
 
+  it("reads names wrapped in forwardRef and namespace imports", () => {
+    const wrapped = INLINE.replace(
+      "import { BsButton }",
+      "import { BsAlert, BsButton }",
+    ).replace(
+      "imports: [BsButton]",
+      "imports: [BsButton, forwardRef(() => BsAlert)]",
+    );
+    const namespaced = INLINE.replace(
+      "import { BsButton } from 'bootstrap-ng';",
+      "import * as bs from 'bootstrap-ng';",
+    ).replace("imports: [BsButton]", "imports: [bs.BsButton, bs.BsAlert]");
+    const other = namespaced.replace("bs.BsAlert", "other.BsAlert");
+    const strings = wrapped.replace(
+      "forwardRef(() => BsAlert)",
+      "load('https://example.test'), BsAlert, load('x')",
+    );
+
+    assert.deepEqual(missing(wrapped), []);
+    assert.deepEqual(buildImportEdits(wrapped, ["BsAlert", "BsButton"]), []);
+    assert.deepEqual(missing(strings), []);
+    assert.deepEqual(missing(namespaced), []);
+    assert.equal(missing(other).length, 1);
+  });
+
   it("ignores components declared in an NgModule", () => {
     const source = INLINE.replace(
       "selector: 'app-root',",

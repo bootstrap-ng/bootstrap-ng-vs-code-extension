@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fix a `<` in control flow parameters or a `@let` value, such as `@if (count<max)`, being read as the start of a tag. The rest of the line was swallowed, so directives after it got a false misplaced-directive warning and lost their value checks and missing-import warnings.
+- Fix false missing-import warnings for directives listed through `forwardRef(() => BsAlert)` or a namespace import such as `bs.BsAlert` after `import * as bs from 'bootstrap-ng'`. The import quick fix no longer adds a duplicate entry for a directive wrapped in `forwardRef`.
+
 ## 0.9.7 (2026-12-02)
 
 - Fix false missing-import warnings and duplicate import quick fixes when a component imports a bootstrap-ng group constant such as `BS_FORMS`, `BS_TABS` or `BS_ACCORDION`. Group members are resolved from the installed `bootstrap-ng` `.d.ts` declarations when available and fall back to the bundled catalog.

@@ -386,4 +386,26 @@ export class App {}
     assert.equal(found.length, 1);
     assert.equal(source.slice(found[0].start, found[0].end), "bsAccordionItem");
   });
+
+  it("does not read a less-than sign in control flow as a tag", () => {
+    const button = '<button type="button" bsButton theme="blue"></button>';
+
+    for (const html of [
+      `@if (count<max) { ${button} }`,
+      `@for (item of items; track item; let i = $index) { @if (i<max) { ${button} } }`,
+      `@switch (a<b) { @case ("<b") { ${button} } }`,
+      `@let small = a<b; ${button}`,
+      `@if (count<style) { ${button} }`,
+      `<div title="@if ("></div>${button}<span title=")"></span>`,
+      `{{ "@if (" }} ${button} {{ ")" }}`,
+    ]) {
+      const found = diagnose(html, "html");
+
+      assert.deepEqual(
+        found.map((item) => item.code),
+        ["invalid-value"],
+        html,
+      );
+    }
+  });
 });

@@ -258,22 +258,6 @@ function rawElementEnd(text, lower, start) {
   return end === -1 ? text.length : end + 1;
 }
 
-function mergeRanges(ranges) {
-  const merged = [];
-
-  for (const range of ranges.sort((left, right) => left.start - right.start)) {
-    const last = merged.at(-1);
-
-    if (last && range.start <= last.end) {
-      last.end = Math.max(last.end, range.end);
-    } else {
-      merged.push({ ...range });
-    }
-  }
-
-  return merged;
-}
-
 function rangesContain(ranges, index) {
   let low = 0;
   let high = ranges.length - 1;
@@ -293,58 +277,133 @@ function rangesContain(ranges, index) {
   return false;
 }
 
-function commentRanges(text) {
-  const ranges = [];
-  let open = text.indexOf("<!--");
-
-  while (open !== -1) {
-    ranges.push({ end: commentEnd(text, open), start: open });
-    open = text.indexOf("<!--", open + 1);
-  }
-
-  return mergeRanges(ranges);
-}
+const BLOCK_PARAMETERS =
+  /@(?:case|defer|else[ \t\r\n]+if|for|if|loading|placeholder|switch)[ \t\r\n]*\(/uy;
+const LET_VALUE = /@let[ \t\r\n]+[A-Za-z_$][\w$]*[ \t\r\n]*=/uy;
+const MARKUP = /<|@|\{\{|\}\}/gu;
+const RAW_ELEMENT = /<(?<name>script|style|textarea)(?![\w-])/iuy;
 
 /*
- * Scans left to right so text such as "<script" inside a textarea does not
- * start a raw element of its own and hide the rest of the document.
+ * Where an expression starting at `start` ends, skipping quoted strings as
+ * Angular's lexer does: at the `)` that closes block parameters, or at the
+ * `;` that ends a @let value. -1 when it never ends.
  */
-function rawRanges(lower, comments) {
-  const ranges = [];
-  const pattern = /<(?<name>script|style|textarea)(?![\w-])/gu;
-  let found = pattern.exec(lower);
+function expressionEnd(text, start, closer) {
+  let quote = null;
+  let parens = 0;
 
-  while (found) {
-    if (!rangesContain(comments, found.index)) {
-      const close = lower.indexOf(`</${found.groups.name}`, pattern.lastIndex);
+  for (let index = start; index < text.length; index += 1) {
+    const char = text[index];
 
-      // Start after the "<" so the element's own tag is still parsed.
-      ranges.push({
-        end: close === -1 ? Infinity : close,
-        start: found.index + 1,
-      });
-
-      if (close === -1) {
-        break;
-      }
-
-      pattern.lastIndex = close;
+    if (char === "\\") {
+      index += 1;
+    } else if (quote) {
+      quote = char === quote ? null : quote;
+    } else if (char === "'" || char === '"' || char === "`") {
+      quote = char;
+    } else if (char === closer && (closer !== ")" || parens === 0)) {
+      return index;
+    } else if (char === "(") {
+      parens += 1;
+    } else if (char === ")") {
+      parens -= 1;
     }
-
-    found = pattern.exec(lower);
   }
 
-  return ranges;
+  return -1;
+}
+
+// The control flow parameters or @let value starting at `start`, or null.
+function expressionAt(text, start) {
+  for (const [pattern, closer] of [
+    [BLOCK_PARAMETERS, ")"],
+    [LET_VALUE, ";"],
+  ]) {
+    pattern.lastIndex = start;
+    const found = pattern.exec(text);
+
+    if (found) {
+      const end = expressionEnd(text, start + found[0].length, closer);
+
+      return end === -1 ? null : { end, start: start + found[0].length };
+    }
+  }
+
+  return null;
+}
+
+// The content of a script, style or textarea element opening at `start`.
+function rawContentAt(text, lower, start) {
+  RAW_ELEMENT.lastIndex = start;
+  const found = RAW_ELEMENT.exec(text);
+
+  if (!found) {
+    return null;
+  }
+
+  const close = lower.indexOf(
+    `</${found.groups.name.toLowerCase()}`,
+    start + found[0].length,
+  );
+
+  // Start after the "<" so the element's own tag is still parsed.
+  return { end: close === -1 ? Infinity : close, start: start + 1 };
 }
 
 /*
- * Every offset that sits inside an HTML comment or a script, style or
- * textarea element, worked out in one pass so callers can check each "<"
- * without searching the whole text again.
+ * Every offset that sits inside an HTML comment, a script, style or textarea
+ * element, or a control flow expression such as `@if (a<b)`, where a "<" does
+ * not start a tag. One pass over the text in document order, as Angular's
+ * lexer reads it, so "@if (" in an attribute value or interpolation and
+ * "<style" in an expression are not mistaken for either.
  */
 function skippedRanges(text, lower = text.toLowerCase()) {
-  const comments = commentRanges(text);
-  const ranges = mergeRanges([...comments, ...rawRanges(lower, comments)]);
+  const ranges = [];
+  let interpolation = false;
+
+  MARKUP.lastIndex = 0;
+  let found = MARKUP.exec(text);
+
+  while (found) {
+    const start = found.index;
+    let next = start + found[0].length;
+
+    if (found[0] === "{{") {
+      interpolation = true;
+    } else if (found[0] === "}}") {
+      interpolation = false;
+    } else if (found[0] === "@") {
+      const expression = interpolation ? null : expressionAt(text, start);
+
+      if (expression) {
+        ranges.push(expression);
+        next = expression.end;
+      }
+    } else if (text.startsWith("<!--", start)) {
+      next = commentEnd(text, start);
+      ranges.push({ end: next, start });
+    } else {
+      const raw = rawContentAt(text, lower, start);
+      const tag = parseTagAt(text, start);
+
+      if (tag) {
+        interpolation = false;
+        next = Math.max(tag.end, next);
+      }
+
+      if (raw) {
+        ranges.push(raw);
+        next = Math.max(raw.end, next);
+      }
+    }
+
+    if (next >= text.length) {
+      break;
+    }
+
+    MARKUP.lastIndex = next;
+    found = MARKUP.exec(text);
+  }
 
   return (index) => rangesContain(ranges, index);
 }

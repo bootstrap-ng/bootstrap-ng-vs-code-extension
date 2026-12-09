@@ -166,6 +166,7 @@
         "BsChipDismiss",
         "BsChipInput",
         "BsCombobox",
+        "BsComboboxInput",
         "BsComboboxMenu",
         "BsComboboxNoResults",
         "BsComboboxOption",
@@ -173,6 +174,8 @@
         "BsControl",
         "BsDatepicker",
         "BsDatepickerDisplay",
+        "BsDatepickerToggle",
+        "BsDualRange",
         "BsFileDropzone",
         "BsFormAdorn",
         "BsFormAdornIcon",
@@ -1017,14 +1020,87 @@
         {
           "boolean": false,
           "defaultValue": "null",
-          "description": "Forces a color mode for the calendar.",
+          "description": "Forces a color mode for the calendar, or follows the OS with auto.",
           "model": false,
           "name": "colorMode",
-          "type": "'light' | 'dark' | null",
+          "type": "'light' | 'dark' | 'auto' | null",
           "values": [
             "light",
-            "dark"
+            "dark",
+            "auto"
           ]
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Returns classes for a date’s button, such as fg-danger for holidays.",
+          "model": false,
+          "name": "dateClass",
+          "type": "((iso: string) => string | string[] | null | undefined) | null",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Returns a description added to a date’s accessible name and tooltip.",
+          "model": false,
+          "name": "dateDescription",
+          "type": "((iso: string) => string | null | undefined) | null",
+          "values": []
+        },
+        {
+          "boolean": true,
+          "defaultValue": "false",
+          "description": "Shows a Today button below the dates, which selects today.",
+          "model": false,
+          "name": "todayButton",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "boolean": true,
+          "defaultValue": "false",
+          "description": "Shows a Clear button below the dates, which clears the selection.",
+          "model": false,
+          "name": "clearButton",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "'Today'",
+          "description": "Text of the Today button.",
+          "model": false,
+          "name": "todayLabel",
+          "type": "string",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "'Clear'",
+          "description": "Text of the Clear button.",
+          "model": false,
+          "name": "clearLabel",
+          "type": "string",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "'Choose an end date.'",
+          "description": "Announced to screen readers after a range’s start date is picked.",
+          "model": false,
+          "name": "rangeEndLabel",
+          "type": "string",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Content below the dates. Its context has the value and a select function that selects dates.",
+          "model": false,
+          "name": "footer",
+          "type": "TemplateRef<BsCalendarFooterContext> | null",
+          "values": []
         },
         {
           "boolean": false,
@@ -1135,7 +1211,7 @@
           "type": "BsDateValue"
         },
         {
-          "description": "Emits when a date, or a range’s end date, is picked.",
+          "description": "Emits when a date, a range’s end date, or a Today, Clear or footer action is picked.",
           "name": "selectionComplete",
           "type": "BsDateValue"
         }
@@ -1897,9 +1973,195 @@
         }
       ],
       "selector": "button[bsCombobox]",
-      "summary": "A select-like button with rich options, search and multiple selection, built on the menu.",
+      "summary": "A select-like button or an editable text field with rich options, search, multiple selection as chips and free entry, built on the menu.",
       "tags": [
         "button"
+      ]
+    },
+    {
+      "attributes": [
+        "bsComboboxInput"
+      ],
+      "docUrl": "https://bootstrap-ng.com/forms/combobox/#api",
+      "entry": "combobox",
+      "exportAs": "bsComboboxInput",
+      "inputs": [
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "The menu of options. Optional with allowCustom.",
+          "model": false,
+          "name": "menu",
+          "type": "BsComboboxMenu | null",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Selected option value (or typed text with allowCustom), or an array with multiple. Supports [(value)].",
+          "model": true,
+          "name": "value",
+          "type": "unknown",
+          "values": []
+        },
+        {
+          "boolean": true,
+          "defaultValue": "false",
+          "description": "Selects several values, shown as chips in the field.",
+          "model": false,
+          "name": "multiple",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "boolean": true,
+          "defaultValue": "false",
+          "description": "Accepts typed text that matches no option as a value.",
+          "model": false,
+          "name": "allowCustom",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Character that splits typed or pasted text into several values.",
+          "model": false,
+          "name": "separator",
+          "type": "string | null",
+          "values": []
+        },
+        {
+          "boolean": true,
+          "defaultValue": "false",
+          "description": "With allowCustom, adds the typed text when focus leaves the field.",
+          "model": false,
+          "name": "createOnBlur",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Maximum number of values with multiple.",
+          "model": false,
+          "name": "maxItems",
+          "type": "number | null",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "''",
+          "description": "Placeholder of the field.",
+          "model": false,
+          "name": "placeholder",
+          "type": "string",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Name of hidden inputs that submit the value with a native form, one per value.",
+          "model": false,
+          "name": "name",
+          "type": "string | null",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "'md'",
+          "description": "Size of the field without multiple.",
+          "model": false,
+          "name": "size",
+          "type": "'sm' | 'md' | 'lg'",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ]
+        },
+        {
+          "boolean": false,
+          "defaultValue": "Object.is",
+          "description": "Compares option values with the value.",
+          "model": false,
+          "name": "compareWith",
+          "type": "(a, b) => boolean",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "'Remove'",
+          "description": "Start of the chips’ remove buttons’ accessible names, followed by the label.",
+          "model": false,
+          "name": "removeLabel",
+          "type": "string",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "'Selected for removal'",
+          "description": "Accessible description of chips selected for removal.",
+          "model": false,
+          "name": "selectedChipText",
+          "type": "string",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Id of the text field, for a <label for>. Generated when not set.",
+          "model": false,
+          "name": "inputId",
+          "type": "string | null",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Accessible name of the field, when it has no visible label.",
+          "model": false,
+          "name": "aria-label",
+          "type": "string | null",
+          "values": []
+        },
+        {
+          "boolean": true,
+          "defaultValue": "false",
+          "description": "Disables the control. Forms also disable it through the form control.",
+          "model": false,
+          "name": "disabled",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "'auto'",
+          "description": "Validation styles of the field. auto follows the bound Angular form control.",
+          "model": false,
+          "name": "validation",
+          "type": "'auto' | 'valid' | 'invalid' | 'none'",
+          "values": [
+            "auto",
+            "valid",
+            "invalid",
+            "none"
+          ]
+        }
+      ],
+      "kind": "directive",
+      "name": "BsComboboxInput",
+      "outputs": [
+        {
+          "description": "Emits the value when the user selects, adds or removes a value.",
+          "name": "valueChange",
+          "type": "unknown"
+        }
+      ],
+      "selector": "div[bsComboboxInput]",
+      "summary": "A select-like button or an editable text field with rich options, search, multiple selection as chips and free entry, built on the menu.",
+      "tags": [
+        "div"
       ]
     },
     {
@@ -1952,7 +2214,7 @@
       "name": "BsComboboxMenu",
       "outputs": [],
       "selector": "[bsComboboxMenu]",
-      "summary": "A select-like button with rich options, search and multiple selection, built on the menu.",
+      "summary": "A select-like button or an editable text field with rich options, search, multiple selection as chips and free entry, built on the menu.",
       "tags": []
     },
     {
@@ -1967,7 +2229,7 @@
       "name": "BsComboboxNoResults",
       "outputs": [],
       "selector": "[bsComboboxNoResults]",
-      "summary": "A select-like button with rich options, search and multiple selection, built on the menu.",
+      "summary": "A select-like button or an editable text field with rich options, search, multiple selection as chips and free entry, built on the menu.",
       "tags": []
     },
     {
@@ -1999,7 +2261,7 @@
         {
           "boolean": true,
           "defaultValue": "false",
-          "description": "Disables the option.",
+          "description": "Disables the option. Options also disable when a maxItems field is full.",
           "model": false,
           "name": "disabled",
           "type": "boolean",
@@ -2010,7 +2272,7 @@
       "name": "BsComboboxOption",
       "outputs": [],
       "selector": "button[bsComboboxOption]",
-      "summary": "A select-like button with rich options, search and multiple selection, built on the menu.",
+      "summary": "A select-like button or an editable text field with rich options, search, multiple selection as chips and free entry, built on the menu.",
       "tags": [
         "button"
       ]
@@ -2027,7 +2289,7 @@
       "name": "BsComboboxSearch",
       "outputs": [],
       "selector": "input[bsComboboxSearch]",
-      "summary": "A select-like button with rich options, search and multiple selection, built on the menu.",
+      "summary": "A select-like button or an editable text field with rich options, search, multiple selection as chips and free entry, built on the menu.",
       "tags": [
         "input"
       ]
@@ -2188,14 +2450,69 @@
         {
           "boolean": false,
           "defaultValue": "null",
-          "description": "Forces a color mode for the calendar.",
+          "description": "Forces a color mode for the calendar, or follows the OS with auto.",
           "model": false,
           "name": "colorMode",
-          "type": "'light' | 'dark' | null",
+          "type": "'light' | 'dark' | 'auto' | null",
           "values": [
             "light",
-            "dark"
+            "dark",
+            "auto"
           ]
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Returns classes for a date’s button, such as fg-danger for holidays.",
+          "model": false,
+          "name": "dateClass",
+          "type": "((iso: string) => string | string[] | null | undefined) | null",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Returns a description added to a date’s accessible name and tooltip.",
+          "model": false,
+          "name": "dateDescription",
+          "type": "((iso: string) => string | null | undefined) | null",
+          "values": []
+        },
+        {
+          "boolean": true,
+          "defaultValue": "false",
+          "description": "Shows a Today button, which selects today and closes the calendar.",
+          "model": false,
+          "name": "todayButton",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "boolean": true,
+          "defaultValue": "false",
+          "description": "Shows a Clear button, which clears the value and closes the calendar.",
+          "model": false,
+          "name": "clearButton",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Content below the dates. Its context has the value and a select function that selects dates and closes the calendar.",
+          "model": false,
+          "name": "footer",
+          "type": "TemplateRef<BsCalendarFooterContext> | null",
+          "values": []
+        },
+        {
+          "boolean": true,
+          "defaultValue": "true",
+          "description": "Opens the calendar when an input gets focus or is clicked. Set false to open it from a bsDatepickerToggle.",
+          "model": false,
+          "name": "openOnFocus",
+          "type": "boolean",
+          "values": []
         },
         {
           "boolean": false,
@@ -2310,6 +2627,21 @@
           "type": "boolean"
         },
         {
+          "description": "Emits once the calendar has opened, after its transition.",
+          "name": "shown",
+          "type": "void"
+        },
+        {
+          "description": "Emits once the calendar has closed, after its transition.",
+          "name": "hidden",
+          "type": "void"
+        },
+        {
+          "description": "Emits when the user changes the selection in the calendar. Typing and changes from code don’t emit it.",
+          "name": "selectionChange",
+          "type": "BsDateValue"
+        },
+        {
           "description": "Emits typed text that isn’t accepted, with the reason: 'parse', 'out-of-range', 'disabled' or 'count'.",
           "name": "textInvalid",
           "type": "BsDateTextInvalid"
@@ -2329,13 +2661,50 @@
       "docUrl": "https://bootstrap-ng.com/forms/datepicker/#api",
       "entry": "datepicker",
       "exportAs": null,
-      "inputs": [],
+      "inputs": [
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Shown after the start date while a range’s end date is being picked, such as MM/DD/YYYY.",
+          "model": false,
+          "name": "endPlaceholder",
+          "type": "string | null",
+          "values": []
+        }
+      ],
       "kind": "directive",
       "name": "BsDatepickerDisplay",
       "outputs": [],
       "selector": "[bsDatepickerDisplay]",
       "summary": "A calendar and date picker popup, opened from an input or a button, with range selection, multiple months and more.",
       "tags": []
+    },
+    {
+      "attributes": [
+        "bsDatepickerToggle"
+      ],
+      "docUrl": "https://bootstrap-ng.com/forms/datepicker/#api",
+      "entry": "datepicker",
+      "exportAs": "bsDatepickerToggle",
+      "inputs": [
+        {
+          "boolean": false,
+          "defaultValue": "",
+          "description": "The datepicker that the button opens. Required.",
+          "model": false,
+          "name": "bsDatepickerToggle",
+          "type": "BsDatepicker",
+          "values": []
+        }
+      ],
+      "kind": "directive",
+      "name": "BsDatepickerToggle",
+      "outputs": [],
+      "selector": "button[bsDatepickerToggle]",
+      "summary": "A calendar and date picker popup, opened from an input or a button, with range selection, multiple months and more.",
+      "tags": [
+        "button"
+      ]
     },
     {
       "attributes": [
@@ -2623,6 +2992,138 @@
       "selector": "[bsDrawerToggle]",
       "summary": "A panel that slides in from an edge of the screen, built on the native dialog element. Bootstrap 6’s replacement for offcanvas.",
       "tags": []
+    },
+    {
+      "attributes": [
+        "bsDualRange"
+      ],
+      "docUrl": "https://bootstrap-ng.com/forms/range/#api",
+      "entry": "range",
+      "exportAs": "bsDualRange",
+      "inputs": [
+        {
+          "boolean": false,
+          "defaultValue": "[0, 100]",
+          "description": "The [start, end] range. Supports [(value)].",
+          "model": true,
+          "name": "value",
+          "type": "BsDualRangeValue",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "0",
+          "description": "Lowest value.",
+          "model": false,
+          "name": "min",
+          "type": "number",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "100",
+          "description": "Highest value.",
+          "model": false,
+          "name": "max",
+          "type": "number",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "1",
+          "description": "Step between values.",
+          "model": false,
+          "name": "step",
+          "type": "number",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "0",
+          "description": "Smallest distance between the start and the end, so the thumbs never cross.",
+          "model": false,
+          "name": "minGap",
+          "type": "number",
+          "values": []
+        },
+        {
+          "boolean": true,
+          "defaultValue": "false",
+          "description": "Shows a bubble with the value above each thumb.",
+          "model": false,
+          "name": "bubble",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "String",
+          "description": "Formats the values in the bubbles and for screen readers.",
+          "model": false,
+          "name": "formatter",
+          "type": "(value: number) => string",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Theme color of the filled track and thumbs. Primary when not set.",
+          "model": false,
+          "name": "theme",
+          "type": "BsTheme | null",
+          "values": [
+            "primary",
+            "accent",
+            "success",
+            "danger",
+            "warning",
+            "info",
+            "inverse",
+            "secondary"
+          ]
+        },
+        {
+          "boolean": false,
+          "defaultValue": "'Minimum'",
+          "description": "Accessible name of the start thumb.",
+          "model": false,
+          "name": "startLabel",
+          "type": "string",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "'Maximum'",
+          "description": "Accessible name of the end thumb.",
+          "model": false,
+          "name": "endLabel",
+          "type": "string",
+          "values": []
+        },
+        {
+          "boolean": true,
+          "defaultValue": "false",
+          "description": "Disables both thumbs. Forms set it through disable().",
+          "model": false,
+          "name": "disabled",
+          "type": "boolean",
+          "values": []
+        }
+      ],
+      "kind": "directive",
+      "name": "BsDualRange",
+      "outputs": [
+        {
+          "description": "Emits the range when the user changes it.",
+          "name": "valueChange",
+          "type": "BsDualRangeValue"
+        }
+      ],
+      "selector": "div[bsDualRange]",
+      "summary": "Range inputs with a filled track, a value bubble and tick marks, and a dual range with two thumbs.",
+      "tags": [
+        "div"
+      ]
     },
     {
       "attributes": [
@@ -3471,6 +3972,46 @@
             "inside",
             "outside"
           ]
+        },
+        {
+          "boolean": false,
+          "defaultValue": "2",
+          "description": "Distance from the toggle in pixels, or [skidding, distance] to also move it along the toggle. Takes '16,12' as an attribute.",
+          "model": false,
+          "name": "offset",
+          "type": "number | [skidding, distance]",
+          "values": []
+        },
+        {
+          "boolean": true,
+          "defaultValue": "false",
+          "description": "Where the menu is attached while open: true or 'body' for the end of the page body, or a CSS selector or element. It returns to its place once closed.",
+          "model": false,
+          "name": "container",
+          "type": "boolean | string | HTMLElement",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "'both'",
+          "description": "What opens its submenus. The keyboard works in every mode.",
+          "model": false,
+          "name": "submenuTrigger",
+          "type": "'click' | 'hover' | 'both'",
+          "values": [
+            "click",
+            "hover",
+            "both"
+          ]
+        },
+        {
+          "boolean": false,
+          "defaultValue": "100",
+          "description": "Milliseconds a hovered submenu stays open after the pointer leaves it.",
+          "model": false,
+          "name": "submenuDelay",
+          "type": "number",
+          "values": []
         },
         {
           "boolean": false,
@@ -4358,7 +4899,7 @@
         }
       ],
       "selector": "div[bsRange]",
-      "summary": "Range inputs with a filled track, a value bubble and tick marks.",
+      "summary": "Range inputs with a filled track, a value bubble and tick marks, and a dual range with two thumbs.",
       "tags": [
         "div"
       ]
@@ -4399,7 +4940,7 @@
       "name": "BsRangeInput",
       "outputs": [],
       "selector": "input[type=range][bsRange]",
-      "summary": "Range inputs with a filled track, a value bubble and tick marks.",
+      "summary": "Range inputs with a filled track, a value bubble and tick marks, and a dual range with two thumbs.",
       "tags": [
         "input"
       ]
@@ -4892,7 +5433,7 @@
         {
           "boolean": true,
           "defaultValue": "true",
-          "description": "Opens the submenu on hover as well as on click and keyboard.",
+          "description": "false opens this submenu only on click and keyboard, whatever the menu's submenuTrigger.",
           "model": false,
           "name": "hover",
           "type": "boolean",
@@ -6316,7 +6857,7 @@
       "name": "provideBsCalendarConfig",
       "outputs": [],
       "selector": null,
-      "summary": "Sets defaults for firstWeekday, monthsCount, locale, prevLabel, nextLabel, hideOutsideDays, weekNumbers, weekNumbering, weekLabel, monthSelection, yearSelection, monthSelectionLabel, yearSelectionLabel, prevYearsLabel, nextYearsLabel, wareki.",
+      "summary": "Sets defaults for firstWeekday, monthsCount, locale, prevLabel, nextLabel, hideOutsideDays, weekNumbers, weekNumbering, weekLabel, monthSelection, yearSelection, monthSelectionLabel, yearSelectionLabel, prevYearsLabel, nextYearsLabel, wareki, todayButton, clearButton, todayLabel, clearLabel, rangeEndLabel.",
       "tags": []
     },
     {
@@ -6368,7 +6909,7 @@
       "name": "provideBsComboboxConfig",
       "outputs": [],
       "selector": null,
-      "summary": "Sets defaults for size, countText.",
+      "summary": "Sets defaults for size, countText, removeLabel, selectedChipText.",
       "tags": []
     },
     {
@@ -6381,7 +6922,7 @@
       "name": "provideBsDatepickerConfig",
       "outputs": [],
       "selector": null,
-      "summary": "Sets defaults for firstWeekday, monthsCount, weekNumbers, weekNumbering, wareki, locale, dateFormat, dateParser, invalidBehavior, placement, calendarLabel, size.",
+      "summary": "Sets defaults for firstWeekday, monthsCount, weekNumbers, weekNumbering, wareki, locale, dateFormat, dateParser, invalidBehavior, placement, calendarLabel, size, openOnFocus, todayButton, clearButton.",
       "tags": []
     },
     {
@@ -6459,7 +7000,7 @@
       "name": "provideBsMenuConfig",
       "outputs": [],
       "selector": null,
-      "summary": "Sets defaults for placement, strategy, autoClose, and hover on bsSubmenu.",
+      "summary": "Sets defaults for placement, strategy, autoClose, offset, container, submenuTrigger, submenuDelay, and hover on bsSubmenu.",
       "tags": []
     },
     {

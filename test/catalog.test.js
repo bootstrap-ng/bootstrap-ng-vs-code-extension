@@ -51,6 +51,48 @@ describe("catalog", () => {
     assert.equal(new Set(names).size, names.length);
   });
 
+  it("includes the bootstrap-ng 6.0.0-alpha.15 directives and inputs", () => {
+    const inputs = (name) =>
+      index.symbol(name).inputs.map((input) => input.name);
+    const outputs = (name) =>
+      index.symbol(name).outputs.map((output) => output.name);
+
+    assert.deepEqual(
+      index.directivesFor("div", ["bsDualRange"]).map((symbol) => symbol.name),
+      ["BsDualRange"],
+    );
+    assert.deepEqual(
+      index
+        .directivesFor("button", ["bsDatepickerToggle"])
+        .map((symbol) => symbol.name),
+      ["BsDatepickerToggle"],
+    );
+    assert.deepEqual(
+      index
+        .directivesFor("div", ["bsComboboxInput"])
+        .map((symbol) => symbol.name),
+      ["BsComboboxInput"],
+    );
+    assert.equal(
+      index.symbol("BsDualRange").inputs.find((input) => input.name === "value")
+        .model,
+      true,
+    );
+    assert.ok(inputs("BsComboboxInput").includes("allowCustom"));
+    assert.ok(inputs("BsCalendar").includes("todayButton"));
+    assert.ok(inputs("BsDatepicker").includes("openOnFocus"));
+    assert.ok(outputs("BsDatepicker").includes("selectionChange"));
+    assert.ok(inputs("BsDatepickerDisplay").includes("endPlaceholder"));
+    assert.ok(inputs("BsMenu").includes("submenuTrigger"));
+    assert.ok(
+      index
+        .symbol("BsDatepicker")
+        .inputs.find((input) => input.name === "colorMode")
+        .values.includes("auto"),
+    );
+    assert.ok(index.symbol("BS_FORMS").members.includes("BsDualRange"));
+  });
+
   it("keeps shared attributes on the host they belong to", () => {
     assert.deepEqual(
       index.directivesFor("input", ["bsRange"]).map((symbol) => symbol.name),

@@ -5,8 +5,9 @@ const vscode = require("vscode");
 
 const { complete } = require("./completions");
 const {
-  ALPHA1_CODE,
   diagnoseDependencies,
+  LATEST,
+  outdatedPackage,
   updatedSpecifier,
 } = require("./dependencies");
 const { diagnose, MISSING_IMPORT_CODE } = require("./diagnostics");
@@ -406,20 +407,22 @@ function isMissingImport(diagnostic) {
   );
 }
 
-function alpha1Fix(document, diagnostic) {
-  if (diagnostic.code !== ALPHA1_CODE || diagnostic.source !== "bootstrap-ng") {
+function outdatedVersionFix(document, diagnostic) {
+  const name = outdatedPackage(diagnostic.code);
+
+  if (!name || diagnostic.source !== "bootstrap-ng") {
     return null;
   }
 
   const current = document.getText(diagnostic.range);
-  const next = updatedSpecifier(current);
+  const next = updatedSpecifier(current, name);
 
   if (next === current) {
     return null;
   }
 
   const action = new vscode.CodeAction(
-    translate("Update to 6.0.0-alpha.2"),
+    translate("Update to {0}", LATEST[name]),
     vscode.CodeActionKind.QuickFix,
   );
   const edit = new vscode.WorkspaceEdit();
@@ -443,7 +446,7 @@ function providePackageCodeActions(document, range, context) {
       continue;
     }
 
-    const action = alpha1Fix(document, diagnostic);
+    const action = outdatedVersionFix(document, diagnostic);
 
     if (action) {
       actions.push(action);

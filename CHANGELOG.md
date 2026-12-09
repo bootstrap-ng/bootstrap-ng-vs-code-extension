@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.9.8 (2026-12-09)
 
+- Directive data updated for bootstrap-ng `6.0.0-alpha.15`. The bundled catalog was from `6.0.0-alpha.12`.
+  - New directives: `bsDualRange` (alpha.13), `bsDatepickerToggle` (alpha.14) and the editable `div[bsComboboxInput]` (alpha.15), with completions, hovers, value checks and missing-import warnings. They are also members of `BS_FORMS`.
+  - Calendar and datepicker: `todayButton`, `clearButton`, `footer`, `dateClass` and `dateDescription`, `todayLabel`, `clearLabel` and `rangeEndLabel` on `bsCalendar`, `openOnFocus` and the `shown`, `hidden` and `selectionChange` outputs on `bsDatepicker`, `endPlaceholder` on `bsDatepickerDisplay`, and `colorMode="auto"`.
+  - Menu: `offset`, `container`, `submenuTrigger` and `submenuDelay`.
+  - Config provider hovers list the new options of `provideBsCalendarConfig()`, `provideBsDatepickerConfig()`, `provideBsComboboxConfig()` and `provideBsMenuConfig()`.
+- The `package.json` version warning now flags any `bootstrap-ng` older than `6.0.0-alpha.15`, and any `bootstrap` older than `6.0.0-alpha.2`, instead of only `6.0.0-alpha.1`. The quick fix updates to the latest alpha.
 - Fix a `<` in control flow parameters or a `@let` value, such as `@if (count<max)`, being read as the start of a tag. The rest of the line was swallowed, so directives after it got a false misplaced-directive warning and lost their value checks and missing-import warnings.
 - Fix false missing-import warnings for directives listed through `forwardRef(() => BsAlert)` or a namespace import such as `bs.BsAlert` after `import * as bs from 'bootstrap-ng'`. The import quick fix no longer adds a duplicate entry for a directive wrapped in `forwardRef`.
 

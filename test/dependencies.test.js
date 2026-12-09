@@ -4,8 +4,9 @@ const assert = require("node:assert/strict");
 const { describe, it } = require("node:test");
 
 const {
-  ALPHA1_CODE,
   diagnoseDependencies,
+  LATEST,
+  outdatedPackage,
   updatedSpecifier,
 } = require("../src/dependencies");
 
@@ -14,11 +15,11 @@ function messages(source) {
 }
 
 describe("dependency versions", () => {
-  it("warns when bootstrap or bootstrap-ng is 6.0.0-alpha.1", () => {
+  it("warns when bootstrap or bootstrap-ng is older than the latest alpha", () => {
     const source = `{
   "dependencies": {
     "bootstrap": "^6.0.0-alpha.1",
-    "bootstrap-ng": "6.0.0-alpha.1"
+    "bootstrap-ng": "6.0.0-alpha.14"
   }
 }
 `;
@@ -26,17 +27,18 @@ describe("dependency versions", () => {
 
     assert.equal(found.length, 2);
     assert.equal(found[0].severity, "warning");
-    assert.equal(found[0].code, ALPHA1_CODE);
+    assert.equal(outdatedPackage(found[0].code), "bootstrap");
+    assert.equal(outdatedPackage(found[1].code), "bootstrap-ng");
     assert.equal(
       found[0].message,
       "bootstrap 6.0.0-alpha.1 is out of date. Update to 6.0.0-alpha.2.",
     );
     assert.equal(
       found[1].message,
-      "bootstrap-ng 6.0.0-alpha.1 is out of date. Update to 6.0.0-alpha.2.",
+      "bootstrap-ng 6.0.0-alpha.14 is out of date. Update to 6.0.0-alpha.15.",
     );
     assert.equal(source.slice(found[0].start, found[0].end), "^6.0.0-alpha.1");
-    assert.equal(source.slice(found[1].start, found[1].end), "6.0.0-alpha.1");
+    assert.equal(source.slice(found[1].start, found[1].end), "6.0.0-alpha.14");
     assert.equal(source[found[0].start - 1], '"');
     assert.equal(source[found[0].end], '"');
   });
@@ -88,20 +90,30 @@ describe("dependency versions", () => {
     assert.ok(found.every((item) => item.start > mention));
   });
 
-  it("ignores other versions and invalid manifests", () => {
+  it("ignores current and other versions and invalid manifests", () => {
     assert.deepEqual(
       messages(`{
         "dependencies": {
           "bootstrap": "6.0.0-alpha.2",
-          "bootstrap-ng": "^5.3.8"
+          "bootstrap-ng": "^6.0.0-alpha.15"
         }
       }`),
       [],
     );
     assert.deepEqual(
       messages(
-        '{"dependencies":{"bootstrap":"6.0.0-alpha.10","bootstrap-ng":"16.0.0-alpha.1"}}',
+        '{"dependencies":{"bootstrap":"^5.3.8","bootstrap-ng":"16.0.0-alpha.1"}}',
       ),
+      [],
+    );
+    assert.deepEqual(
+      messages(
+        '{"dependencies":{"bootstrap":"6.0.0-alpha.10","bootstrap-ng":"6.0.0-alpha.16"}}',
+      ),
+      [],
+    );
+    assert.deepEqual(
+      messages('{"dependencies":{"react":"6.0.0-alpha.1"}}'),
       [],
     );
     assert.deepEqual(messages(""), []);
@@ -148,15 +160,42 @@ describe("dependency versions", () => {
     );
   });
 
-  it("replaces only the alpha 1 version token", () => {
-    assert.equal(updatedSpecifier("^6.0.0-alpha.1"), "^6.0.0-alpha.2");
-    assert.equal(updatedSpecifier("6.0.0-alpha.1+001"), "6.0.0-alpha.2+001");
+  it("replaces only outdated alpha version tokens with the latest", () => {
     assert.equal(
-      updatedSpecifier("6.0.0-alpha.1 || 6.0.0-alpha.1"),
+      updatedSpecifier("^6.0.0-alpha.1", "bootstrap"),
+      "^6.0.0-alpha.2",
+    );
+    assert.equal(
+      updatedSpecifier("6.0.0-alpha.1+001", "bootstrap"),
+      "6.0.0-alpha.2+001",
+    );
+    assert.equal(
+      updatedSpecifier("6.0.0-alpha.1 || 6.0.0-alpha.1", "bootstrap"),
       "6.0.0-alpha.2 || 6.0.0-alpha.2",
     );
-    assert.equal(updatedSpecifier("6.0.0-alpha.10"), "6.0.0-alpha.10");
-    assert.equal(updatedSpecifier("6.0.0-alpha.2"), "6.0.0-alpha.2");
-    assert.equal(updatedSpecifier("16.0.0-alpha.1"), "16.0.0-alpha.1");
+    assert.equal(
+      updatedSpecifier("6.0.0-alpha.2", "bootstrap"),
+      "6.0.0-alpha.2",
+    );
+    assert.equal(
+      updatedSpecifier("16.0.0-alpha.1", "bootstrap"),
+      "16.0.0-alpha.1",
+    );
+    assert.equal(
+      updatedSpecifier("^6.0.0-alpha.9", "bootstrap-ng"),
+      "^6.0.0-alpha.15",
+    );
+    assert.equal(
+      updatedSpecifier("6.0.0-alpha.3 || 6.0.0-alpha.16", "bootstrap-ng"),
+      "6.0.0-alpha.15 || 6.0.0-alpha.16",
+    );
+  });
+
+  it("names the package of an outdated version diagnostic", () => {
+    assert.equal(outdatedPackage("outdated:bootstrap-ng"), "bootstrap-ng");
+    assert.equal(outdatedPackage("outdated:react"), null);
+    assert.equal(outdatedPackage("missing-import"), null);
+    assert.equal(outdatedPackage(undefined), null);
+    assert.deepEqual(Object.keys(LATEST), ["bootstrap", "bootstrap-ng"]);
   });
 });

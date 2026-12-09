@@ -4,8 +4,12 @@ const { parse, parseTree } = require("jsonc-parser");
 
 const { translate } = require("./l10n");
 
-const ALPHA1_CODE = "alpha1";
-const PACKAGES = new Set(["bootstrap", "bootstrap-ng"]);
+// Latest Bootstrap 6 and bootstrap-ng releases. Update these with each release.
+const LATEST = {
+  bootstrap: "6.0.0-alpha.2",
+  "bootstrap-ng": "6.0.0-alpha.15",
+};
+const OUTDATED_CODE_PREFIX = "outdated:";
 const SECTIONS = new Set([
   "dependencies",
   "devDependencies",
@@ -15,16 +19,56 @@ const SECTIONS = new Set([
   "resolutions",
 ]);
 
-function alpha1Pattern() {
-  return /(?<![\d.])6\.0\.0-alpha\.1(?![\d.-])/gu;
+function alphaPattern() {
+  return /(?<![\d.])6\.0\.0-alpha\.(?<number>\d+)(?![\d.-])/gu;
 }
 
-function isAlpha1(spec) {
-  return alpha1Pattern().test(spec);
+// A latest version past the alphas, such as 6.0.0, is newer than every alpha.
+function alphaNumber(version) {
+  const match = alphaPattern().exec(version);
+
+  return match ? Number(match.groups.number) : Infinity;
 }
 
-function updatedSpecifier(spec) {
-  return spec.replace(alpha1Pattern(), "6.0.0-alpha.2");
+function hasLatest(name) {
+  return Object.hasOwn(LATEST, name);
+}
+
+// The first 6.0.0 alpha in a version specifier that is older than the latest.
+function outdatedVersion(spec, name) {
+  const latest = alphaNumber(LATEST[name]);
+
+  for (const match of spec.matchAll(alphaPattern())) {
+    if (Number(match.groups.number) < latest) {
+      return match[0];
+    }
+  }
+
+  return null;
+}
+
+function outdatedCode(name) {
+  return `${OUTDATED_CODE_PREFIX}${name}`;
+}
+
+// The package name an outdated version diagnostic was reported for.
+function outdatedPackage(code) {
+  if (typeof code !== "string" || !code.startsWith(OUTDATED_CODE_PREFIX)) {
+    return null;
+  }
+
+  const name = code.slice(OUTDATED_CODE_PREFIX.length);
+
+  return hasLatest(name) ? name : null;
+}
+
+function updatedSpecifier(spec, name) {
+  const latest = LATEST[name];
+  const number = alphaNumber(latest);
+
+  return spec.replace(alphaPattern(), (version, ...args) =>
+    Number(args.at(-1).number) < number ? latest : version,
+  );
 }
 
 function nodeText(text, node) {
@@ -44,22 +88,25 @@ function nodeString(text, node) {
 }
 
 function versionDiagnostic(text, key, valueNode) {
-  if (!PACKAGES.has(key) || valueNode?.type !== "string") {
+  if (!hasLatest(key) || valueNode?.type !== "string") {
     return null;
   }
 
   const spec = nodeString(text, valueNode);
+  const outdated = spec ? outdatedVersion(spec, key) : null;
 
-  if (!spec || !isAlpha1(spec)) {
+  if (!outdated) {
     return null;
   }
 
   return {
-    code: ALPHA1_CODE,
+    code: outdatedCode(key),
     end: valueNode.offset + valueNode.length - 1,
     message: translate(
-      "{0} 6.0.0-alpha.1 is out of date. Update to 6.0.0-alpha.2.",
+      "{0} {1} is out of date. Update to {2}.",
       key,
+      outdated,
+      LATEST[key],
     ),
     severity: "warning",
     start: valueNode.offset + 1,
@@ -148,7 +195,8 @@ function diagnoseDependencies(text) {
 }
 
 module.exports = {
-  ALPHA1_CODE,
   diagnoseDependencies,
+  LATEST,
+  outdatedPackage,
   updatedSpecifier,
 };

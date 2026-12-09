@@ -124,7 +124,7 @@ test("offers to import a directive into the sibling .ts file", async () => {
   assert.ok(edits.some((edit) => edit.newText.includes("BsAlert")));
 });
 
-test("flags 6.0.0-alpha.1 in package.json and offers a fix", async () => {
+test("flags an outdated bootstrap-ng in package.json and offers a fix", async () => {
   const { uri } = await vscode.workspace.openTextDocument(
     workspaceUri("package.json"),
   );
@@ -133,7 +133,7 @@ test("flags 6.0.0-alpha.1 in package.json and offers a fix", async () => {
     "package.json diagnostic",
   );
 
-  await findCodeAction(uri, diagnostic.range, "Update to 6.0.0-alpha.2");
+  await findCodeAction(uri, diagnostic.range, "Update to 6.0.0-alpha.15");
 });
 
 test("watches package.json files created and deleted on disk", async () => {

@@ -93,7 +93,7 @@ jobs:
           cache: npm
 
       - name: Install npm dependencies
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       - name: Run tests
         run: npm test
@@ -118,7 +118,7 @@ jobs:
           cache: npm
 
       - name: Install npm dependencies
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       # @vscode/test-electron downloads the latest stable VS Code (~150 MB) into .vscode-test.
       # Keying the cache on that version reuses the download until a new release ships.

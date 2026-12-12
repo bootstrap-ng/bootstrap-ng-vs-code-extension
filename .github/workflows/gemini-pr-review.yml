@@ -1,0 +1,114 @@
+---
+name: PR Review (Gemini)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gemini-pr-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: >-
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    env:
+      GEMINI_CLI_VERSION: 0.73.0
+    steps:
+      - name: Check for API key
+        id: key
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::notice::GEMINI_API_KEY is not set; skipping the review."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.key.outputs.present == 'true'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          sparse-checkout: AGENTS.md
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.key.outputs.present == 'true'
+        with:
+          node-version: 24
+
+      - name: Install Gemini CLI
+        if: steps.key.outputs.present == 'true'
+        run: | # zizmor: ignore[adhoc-packages]
+          npm install --global --no-audit --no-fund "@google/gemini-cli@$GEMINI_CLI_VERSION"
+          gemini extensions install https://github.com/gemini-cli-extensions/code-review --ref dd1a10d2c9d07b2ebade866590fdfa59cd8f9d04 --consent
+
+      - name: Configure Gemini CLI
+        if: steps.key.outputs.present == 'true'
+        run: |
+          mkdir -p .gemini
+          cat > .gemini/settings.json <<'JSON'
+          {
+            "context": {
+              "fileName": ["AGENTS.md"]
+            },
+            "model": {
+              "maxSessionTurns": 25
+            },
+            "mcpServers": {
+              "github": {
+                "command": "docker",
+                "args": [
+                  "run",
+                  "-i",
+                  "--rm",
+                  "-e",
+                  "GITHUB_PERSONAL_ACCESS_TOKEN",
+                  "ghcr.io/github/github-mcp-server:v2.3.0"
+                ],
+                "includeTools": [
+                  "add_comment_to_pending_review",
+                  "pull_request_read",
+                  "pull_request_review_write"
+                ],
+                "env": {
+                  "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}"
+                }
+              }
+            },
+            "tools": {
+              "core": []
+            }
+          }
+          JSON
+
+      - name: Run Gemini PR review
+        if: steps.key.outputs.present == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_CLI_TRUST_WORKSPACE: "true"
+          GITHUB_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+          ADDITIONAL_CONTEXT: Follow the repository guidelines in AGENTS.md.
+        run: |
+          args=(--yolo --prompt "/pr-code-review")
+          if [ -n "$GEMINI_MODEL" ]; then
+            args+=(--model "$GEMINI_MODEL")
+          fi
+          gemini "${args[@]}"

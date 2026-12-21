@@ -2,10 +2,46 @@
 
 const { componentTemplateRanges } = require("./angular-component");
 
+// Character tests run once per character of every tag, so avoid regexes.
+function isSpace(code) {
+  return code === 32 || code === 9 || code === 10 || code === 13;
+}
+
+function isLetter(code) {
+  return (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
+}
+
+// [\w.:-]
+function isTagNameChar(code) {
+  return (
+    isLetter(code) ||
+    (code >= 48 && code <= 58) ||
+    code === 95 ||
+    code === 46 ||
+    code === 45
+  );
+}
+
+// Matches /\s/u, testing ASCII without a regex.
+function isAnySpace(char) {
+  const code = char.charCodeAt(0);
+
+  if (code < 128) {
+    return code === 32 || (code >= 9 && code <= 13);
+  }
+
+  return /\s/u.test(char);
+}
+
+// Ends an attribute name: whitespace (as \s), "=", ">" or "/".
+function endsAttributeName(char) {
+  return char === "=" || char === ">" || char === "/" || isAnySpace(char);
+}
+
 function skipWhitespace(text, index) {
   let cursor = index;
 
-  while (cursor < text.length && /[\t\n\r ]/u.test(text[cursor])) {
+  while (cursor < text.length && isSpace(text.charCodeAt(cursor))) {
     cursor += 1;
   }
 
@@ -13,6 +49,13 @@ function skipWhitespace(text, index) {
 }
 
 function bareName(raw) {
+  const first = raw[0];
+
+  // Most attributes are plain names, which none of the patterns below match.
+  if (first !== "[" && first !== "(" && first !== "*") {
+    return raw;
+  }
+
   const twoWay = raw.match(/^\[\((?<name>[^)]+)\)\]$/u);
 
   if (twoWay) {
@@ -57,7 +100,11 @@ function readValue(text, state) {
 
   let valueEnd = state.index;
 
-  while (valueEnd < text.length && !/[\s>]/u.test(text[valueEnd])) {
+  while (
+    valueEnd < text.length &&
+    text[valueEnd] !== ">" &&
+    !isAnySpace(text[valueEnd])
+  ) {
     valueEnd += 1;
   }
 
@@ -126,7 +173,7 @@ function escapedValue(text, index, quote, base) {
 function readAttribute(text, start) {
   let index = start;
 
-  while (index < text.length && !/[\s=>/]/u.test(text[index])) {
+  while (index < text.length && !endsAttributeName(text[index])) {
     index += 1;
   }
 
@@ -204,14 +251,14 @@ function finishTag(text, state) {
 }
 
 function parseTagAt(text, start) {
-  if (text[start] !== "<" || !/[A-Za-z]/u.test(text[start + 1] ?? "")) {
+  if (text[start] !== "<" || !isLetter(text.charCodeAt(start + 1))) {
     return null;
   }
 
   const nameStart = start + 1;
   let index = nameStart + 1;
 
-  while (index < text.length && /[\w.:-]/u.test(text[index])) {
+  while (index < text.length && isTagNameChar(text.charCodeAt(index))) {
     index += 1;
   }
 

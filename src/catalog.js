@@ -245,10 +245,12 @@ function createIndex(data) {
      * Directives named by an attribute on this element whose selector does not
      * match it, such as `bsButton` on a `div`, so Angular never applies them.
      */
-    misplaced(tagName, attributes) {
+    misplaced(tagName, attributes, directives) {
       const lookup = attributeLookup(attributes);
       const matched = new Set(
-        directivesFor(tagName, attributes).map((symbol) => symbol.name),
+        (directives ?? directivesFor(tagName, attributes)).map(
+          (symbol) => symbol.name,
+        ),
       );
       const found = [];
 
@@ -299,8 +301,9 @@ const index = {
   groupMembers(name) {
     return load().groupMembers(name);
   },
-  misplaced(tagName, attributes) {
-    return load().misplaced(tagName, attributes);
+  // Pass the directivesFor result when it is already known, to skip a lookup.
+  misplaced(tagName, attributes, directives) {
+    return load().misplaced(tagName, attributes, directives);
   },
   symbol(name) {
     return load().symbol(name);

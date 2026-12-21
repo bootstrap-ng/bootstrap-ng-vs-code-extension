@@ -161,6 +161,10 @@ describe("catalog", () => {
         .map((item) => [item.attribute, item.symbols[0].name]),
       [["bsCheck", "BsCheck"]],
     );
+    assert.deepEqual(
+      index.misplaced("input", radio, index.directivesFor("input", radio)),
+      index.misplaced("input", radio),
+    );
   });
 
   it("indexes grouped import constants and their directive members", () => {

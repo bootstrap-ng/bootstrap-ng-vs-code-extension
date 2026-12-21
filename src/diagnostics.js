@@ -377,6 +377,7 @@ function misplacedDiagnostics(tag, directives) {
   for (const { attribute, symbols } of index.misplaced(
     tag.name,
     tag.attributes,
+    directives,
   )) {
     const node = tag.attributes.find((item) => item.name === attribute);
 

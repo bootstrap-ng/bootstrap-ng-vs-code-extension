@@ -68,6 +68,7 @@ jobs:
           echo "Diff: $(wc -l < pr.diff) lines. Earlier inline comments: $(wc -l < pr-comments.md)."
 
       - name: Run Claude PR review
+        id: claude
         if: steps.token.outputs.present == 'true'
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
@@ -98,8 +99,96 @@ jobs:
             a severity (**Bug**, **Security**, **Performance** or **Suggestion**), say what
             goes wrong and when, and add a ```suggestion block whenever the fix is a change
             to those lines. If you find no issues, post nothing.
+
+            Finally, return verdict "clean" when the PR has no Bug, Security or Performance
+            issue, counting ones already raised in pr-comments.md that the code still has;
+            otherwise return "issues". Suggestions alone don't block.
           claude_args: |
             --max-turns 30
+            --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["clean","issues"]}},"required":["verdict"],"additionalProperties":false}'
             ${{ vars.CLAUDE_MODEL && format('--model {0}', vars.CLAUDE_MODEL) || '' }}
             --allowedTools "Read,Grep,Glob,mcp__github_inline_comment__create_inline_comment"
             --disallowedTools "Bash,Edit,MultiEdit,Write,NotebookEdit,WebFetch,WebSearch,Read(//proc/**)"
+
+      # Runs after a failed or cancelled review too, so a stale approval is dismissed.
+      - name: Approve or dismiss
+        if: always() && steps.token.outputs.present == 'true'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          REVIEWER: Claude
+          MARKER: pr-review-claude
+          # Optional repo variable: comma-separated authors whose clean PRs are approved.
+          AUTO_APPROVE_AUTHORS: ${{ vars.AUTO_APPROVE_AUTHORS || 'coliff,dependabot[bot]' }}
+          OUTCOME: ${{ steps.claude.outcome }}
+          STRUCTURED_OUTPUT: ${{ steps.claude.outputs.structured_output }}
+        with:
+          script: |
+            // Approve only on an explicit "clean" verdict from a review that finished.
+            async function isClean() {
+              if (process.env.OUTCOME !== "success") return false
+              try {
+                return JSON.parse(process.env.STRUCTURED_OUTPUT).verdict === "clean"
+              } catch {
+                return false
+              }
+            }
+
+            const { owner, repo } = context.repo
+            const pull_number = context.payload.pull_request.number
+            const headSha = context.payload.pull_request.head.sha
+            const reviewer = process.env.REVIEWER
+            // Hidden in the approval's body, so each reviewer only changes its own approval.
+            const marker = `<!-- ${process.env.MARKER} -->`
+
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number })
+            if (pr.head.sha !== headSha) {
+              core.info("A newer commit was pushed; its run decides the approval.")
+              return
+            }
+
+            const clean = await isClean()
+            const trusted = process.env.AUTO_APPROVE_AUTHORS.split(",")
+              .map((author) => author.trim().toLowerCase())
+              .includes(pr.user.login.toLowerCase())
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner,
+              repo,
+              pull_number,
+              per_page: 100,
+            })
+            const own = reviews.filter(
+              (r) =>
+                r.user?.login === "github-actions[bot]" &&
+                ["APPROVED", "DISMISSED"].includes(r.state) &&
+                (r.body ?? "").includes(marker),
+            )
+            const approved = own.at(-1)?.state === "APPROVED"
+
+            try {
+              if (clean && !approved && trusted) {
+                await github.rest.pulls.createReview({
+                  owner,
+                  repo,
+                  pull_number,
+                  commit_id: headSha,
+                  event: "APPROVE",
+                  body: `${reviewer} review found no blocking issues.\n\n${marker}`,
+                })
+                core.info("Approved the pull request.")
+              } else if (!clean && approved) {
+                await github.rest.pulls.dismissReview({
+                  owner,
+                  repo,
+                  pull_number,
+                  review_id: own.at(-1).id,
+                  message: `${reviewer} review found blocking issues, or didn't finish.`,
+                })
+                core.info("Dismissed the earlier approval.")
+              } else {
+                core.info(`Approval unchanged (clean: ${clean}, approved: ${approved}, trusted author: ${trusted}).`)
+              }
+            } catch (error) {
+              // Approving needs "Allow GitHub Actions to create and approve pull requests".
+              if (error.status !== 403 && error.status !== 422) throw error
+              core.warning(`Could not change the approval: ${error.message}`)
+            }

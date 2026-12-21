@@ -33,6 +33,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
+          # Only reviews submitted after this point count towards the approval.
+          echo "started_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
           if [ -z "$GEMINI_API_KEY" ]; then
             echo "::notice::GEMINI_API_KEY is not set; skipping the review."
             echo "present=false" >> "$GITHUB_OUTPUT"
@@ -99,6 +101,7 @@ jobs:
           JSON
 
       - name: Run Gemini PR review
+        id: gemini
         if: steps.key.outputs.present == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -146,3 +149,105 @@ jobs:
             exit 0
           fi
           exit 1
+
+      # Runs after a failed or cancelled review too, so a stale approval is dismissed.
+      - name: Approve or dismiss
+        if: always() && steps.key.outputs.present == 'true'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          REVIEWER: Gemini
+          MARKER: pr-review-gemini
+          # Optional repo variable: comma-separated authors whose clean PRs are approved.
+          AUTO_APPROVE_AUTHORS: ${{ vars.AUTO_APPROVE_AUTHORS || 'coliff,dependabot[bot]' }}
+          OUTCOME: ${{ steps.gemini.outcome }}
+          STARTED_AT: ${{ steps.key.outputs.started_at }}
+        with:
+          script: |
+            // Clean when this run submitted its review summary and none of its comments
+            // is [CRITICAL] or [HIGH]. A run cut short by quota submits no summary.
+            async function isClean() {
+              if (process.env.OUTCOME !== "success") return false
+              const started = new Date(process.env.STARTED_AT)
+              const reviews = await github.paginate(github.rest.pulls.listReviews, {
+                owner,
+                repo,
+                pull_number,
+                per_page: 100,
+              })
+              const review = reviews.findLast(
+                (r) =>
+                  r.user?.login === "github-actions[bot]" &&
+                  r.commit_id === headSha &&
+                  new Date(r.submitted_at) >= started &&
+                  (r.body ?? "").includes("Review Summary"),
+              )
+              if (!review) return false
+              const comments = await github.paginate(github.rest.pulls.listCommentsForReview, {
+                owner,
+                repo,
+                pull_number,
+                review_id: review.id,
+                per_page: 100,
+              })
+              return !comments.some((c) => /^\s*\[(CRITICAL|HIGH)\]/i.test(c.body ?? ""))
+            }
+
+            const { owner, repo } = context.repo
+            const pull_number = context.payload.pull_request.number
+            const headSha = context.payload.pull_request.head.sha
+            const reviewer = process.env.REVIEWER
+            // Hidden in the approval's body, so each reviewer only changes its own approval.
+            const marker = `<!-- ${process.env.MARKER} -->`
+
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number })
+            if (pr.head.sha !== headSha) {
+              core.info("A newer commit was pushed; its run decides the approval.")
+              return
+            }
+
+            const clean = await isClean()
+            const trusted = process.env.AUTO_APPROVE_AUTHORS.split(",")
+              .map((author) => author.trim().toLowerCase())
+              .includes(pr.user.login.toLowerCase())
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner,
+              repo,
+              pull_number,
+              per_page: 100,
+            })
+            const own = reviews.filter(
+              (r) =>
+                r.user?.login === "github-actions[bot]" &&
+                ["APPROVED", "DISMISSED"].includes(r.state) &&
+                (r.body ?? "").includes(marker),
+            )
+            const approved = own.at(-1)?.state === "APPROVED"
+
+            try {
+              if (clean && !approved && trusted) {
+                await github.rest.pulls.createReview({
+                  owner,
+                  repo,
+                  pull_number,
+                  commit_id: headSha,
+                  event: "APPROVE",
+                  body: `${reviewer} review found no blocking issues.\n\n${marker}`,
+                })
+                core.info("Approved the pull request.")
+              } else if (!clean && approved) {
+                await github.rest.pulls.dismissReview({
+                  owner,
+                  repo,
+                  pull_number,
+                  review_id: own.at(-1).id,
+                  message: `${reviewer} review found blocking issues, or didn't finish.`,
+                })
+                core.info("Dismissed the earlier approval.")
+              } else {
+                core.info(`Approval unchanged (clean: ${clean}, approved: ${approved}, trusted author: ${trusted}).`)
+              }
+            } catch (error) {
+              // Approving needs "Allow GitHub Actions to create and approve pull requests".
+              if (error.status !== 403 && error.status !== 422) throw error
+              core.warning(`Could not change the approval: ${error.message}`)
+            }

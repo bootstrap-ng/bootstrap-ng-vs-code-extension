@@ -52,6 +52,40 @@ describe("diagnostics", () => {
     );
   });
 
+  it("warns about unquoted static values", () => {
+    const html = '<button type="button" bsButton theme=primray></button>';
+    const found = diagnose(html, "html");
+
+    assert.equal(found.length, 1);
+    assert.equal(html.slice(found[0].start, found[0].end), "primray");
+    assert.equal(found[0].fixes[0].edits[0].text, "primary");
+    assert.deepEqual(
+      diagnose('<button type="button" bsButton theme=primary/>', "html"),
+      [],
+    );
+  });
+
+  it("ignores template literal interpolations in values", () => {
+    const source = `@Component({
+  imports: [BsButton],
+  template: \`<button type="button" bsButton theme="\${theme}" [size]="'\${size}'"></button>\`,
+})`;
+
+    assert.deepEqual(
+      diagnose(source, "typescript").filter(
+        (item) => item.code === "invalid-value",
+      ),
+      [],
+    );
+    assert.equal(
+      diagnose(
+        `<button type="button" bsButton theme="\${theme}"></button>`,
+        "html",
+      ).length,
+      1,
+    );
+  });
+
   it("warns about a string literal bound to an input", () => {
     const html = `<button type="button" bsButton [theme]="'primray'"></button>`;
     const found = diagnose(html, "html");

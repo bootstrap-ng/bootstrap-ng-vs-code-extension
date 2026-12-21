@@ -91,6 +91,23 @@ describe("completions", () => {
     assert.equal(entryLabels.includes("BsAlert"), false);
   });
 
+  it("completes the symbols each package entry point exports", () => {
+    const entryLabels = (entry) => {
+      const source = `import { Bs } from 'bootstrap-ng/${entry}';`;
+
+      return labels(complete(source, at(source, "import { Bs"), "typescript"));
+    };
+    const forms = entryLabels("forms");
+
+    assert.ok(forms.includes("BsCheck"));
+    assert.ok(forms.includes("BsFormField"));
+    assert.ok(forms.includes("BsSwitch"));
+    assert.ok(entryLabels("tabs").includes("BsTabs"));
+    assert.ok(entryLabels("toast").includes("BsToast"));
+    assert.ok(entryLabels("icon").includes("provideBsIcons"));
+    assert.deepEqual(entryLabels("checkbox"), []);
+  });
+
   it("keeps both snippets when directives share an attribute", () => {
     const items = complete("\nbsRange", "\nbsRange".length, "html").filter(
       (item) => item.label === "bsRange",

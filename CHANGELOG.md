@@ -7,6 +7,11 @@
 - Faster diagnostics while typing: a changed template or component is diagnosed once typing pauses (200 ms) instead of on every keystroke, and saves or other changes that leave the text as it was no longer trigger a re-check.
 - Quick fixes reuse the diagnostics already computed for the current version of the document instead of parsing it again on every cursor move.
 - Template parsing is about 40% faster, which speeds up diagnostics, completions and hovers in large templates.
+- Fix import name completions for bootstrap-ng entry points. `import { } from 'bootstrap-ng/forms'` offered nothing, and made-up paths such as `bootstrap-ng/checkbox` offered `BsCheck`, because the catalog stored each symbol's docs page instead of the entry point that exports it. The same fix covers `bootstrap-ng/tabs`, `toast`, `nav`, `strength`, `calendar`, `icon` and `util`.
+- Fix the import quick fix adding a directive to another entry point's import, such as `BsAlert` to `import { BsButton } from 'bootstrap-ng/button'`, which does not compile. Directives now go into the root `bootstrap-ng` import, or the import of their own entry point, such as `bootstrap-ng/forms` for `BsSwitch`, or a new root import.
+- Fix missing-import warnings being skipped for `templateUrl` components without an `imports` array. bootstrap-ng needs Angular 21, where such components are standalone, so a directive used there is silently ignored. Components with `standalone: false` are still left alone.
+- Fix false value warnings for template literal interpolations in inline templates, such as `theme="${theme}"`.
+- Warn about undocumented unquoted values, such as `theme=primray`, with the same closest-match quick fix as quoted values.
 
 ## 0.9.8 (2026-12-09)
 

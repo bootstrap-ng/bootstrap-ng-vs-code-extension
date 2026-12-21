@@ -23,6 +23,8 @@ function isTagNameChar(code) {
 }
 
 // Matches /\s/u, testing ASCII without a regex.
+const UNQUOTED_VALUE_END = new Set(['"', "'", "/", "<", "=", ">"]);
+
 function isAnySpace(char) {
   const code = char.charCodeAt(0);
 
@@ -100,9 +102,10 @@ function readValue(text, state) {
 
   let valueEnd = state.index;
 
+  // Angular ends an unquoted value where an attribute name would end.
   while (
     valueEnd < text.length &&
-    text[valueEnd] !== ">" &&
+    !UNQUOTED_VALUE_END.has(text[valueEnd]) &&
     !isAnySpace(text[valueEnd])
   ) {
     valueEnd += 1;

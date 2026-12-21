@@ -5,7 +5,63 @@ const { describe, it } = require("node:test");
 
 const { index, parseSelector } = require("../src/catalog");
 
+// The package entry points of bootstrap-ng 6.0.0-alpha.15.
+const ENTRY_POINTS = new Set([
+  "accordion",
+  "alert",
+  "avatar",
+  "badge",
+  "breadcrumb",
+  "button",
+  "button-group",
+  "calendar",
+  "carousel",
+  "chips",
+  "close-button",
+  "collapse",
+  "combobox",
+  "datepicker",
+  "dialog",
+  "drawer",
+  "file-dropzone",
+  "forms",
+  "icon",
+  "list-group",
+  "menu",
+  "nav",
+  "otp-input",
+  "pagination",
+  "placeholder",
+  "popover",
+  "progress",
+  "rating",
+  "scrollspy",
+  "spinner",
+  "stepper",
+  "strength",
+  "table",
+  "tabs",
+  "toast",
+  "toggler",
+  "tooltip",
+  "typeahead",
+  "util",
+]);
+
 describe("catalog", () => {
+  it("names a real package entry point for each symbol", () => {
+    for (const symbol of index.symbols) {
+      assert.ok(
+        symbol.entry === null || ENTRY_POINTS.has(symbol.entry),
+        `${symbol.name} has entry ${symbol.entry}`,
+      );
+    }
+
+    assert.equal(index.symbol("BsCheck").entry, "forms");
+    assert.equal(index.symbol("BsCalendar").entry, "calendar");
+    assert.equal(index.symbol("BsTabs").entry, "tabs");
+  });
+
   it("describes buttons, alerts, and models", () => {
     const button = index.symbol("BsButton");
     const alert = index.symbol("BsAlert");

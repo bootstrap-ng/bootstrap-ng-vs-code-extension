@@ -136,6 +136,58 @@ function firstParagraph(lines) {
   return cleanText(buffer.join(" "));
 }
 
+/*
+ * Docs pages whose symbols are exported from another package entry point,
+ * such as the checkbox page's BsCheck from bootstrap-ng/forms.
+ */
+const PAGE_ENTRIES = {
+  checkbox: "forms",
+  field: "forms",
+  "floating-labels": "forms",
+  "form-adorn": "forms",
+  "form-control": "forms",
+  "input-group": "forms",
+  "nav-overflow": "nav",
+  "password-strength": "strength",
+  radio: "forms",
+  range: "forms",
+  switch: "forms",
+  tab: "tabs",
+  toasts: "toast",
+  validation: "forms",
+};
+
+/*
+ * Symbols documented on another entry point's page, or outside the
+ * components and forms pages.
+ */
+const SYMBOL_ENTRIES = {
+  bootstrapIcons: "icon",
+  BsCalendar: "calendar",
+  BsIconRegistry: "icon",
+  BsLiveAnnouncer: "util",
+  BsPlacement: "util",
+  BsTheme: "util",
+  BsToaster: "toast",
+  fontAwesomeIcons: "icon",
+  getTransitionDuration: "util",
+  materialSymbols: "icon",
+  modusIcons: "icon",
+  phosphorIcons: "icon",
+  provideBsCalendarConfig: "calendar",
+  provideBsIcons: "icon",
+  themeClass: "util",
+  uniqueId: "util",
+  waitForTransition: "util",
+};
+
+// The package entry point a symbol is imported from, such as "forms".
+function packageEntry(symbol) {
+  return (
+    SYMBOL_ENTRIES[symbol.name] ?? PAGE_ENTRIES[symbol.entry] ?? symbol.entry
+  );
+}
+
 function entryFromUrl(url) {
   const match = url.match(
     /bootstrap-ng\.com\/(?<area>components|forms)\/(?<entry>[^/#]+)/u,
@@ -679,7 +731,7 @@ function orderSymbol(symbol) {
   return {
     attributes: symbol.attributes,
     docUrl: symbol.docUrl,
-    entry: symbol.entry,
+    entry: packageEntry(symbol),
     exportAs: symbol.exportAs,
     inputs: symbol.inputs,
     kind: symbol.kind,
@@ -694,5 +746,6 @@ function orderSymbol(symbol) {
 
 module.exports = {
   buildCatalog,
+  packageEntry,
   THEMES,
 };

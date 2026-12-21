@@ -16,7 +16,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/getting-started/services/",
-      "entry": null,
+      "entry": "icon",
       "exportAs": null,
       "inputs": [],
       "kind": "function",
@@ -908,7 +908,7 @@
         "bsCalendar"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/datepicker/#api",
-      "entry": "datepicker",
+      "entry": "calendar",
       "exportAs": "bsCalendar",
       "inputs": [
         {
@@ -1437,7 +1437,7 @@
         "bsCheck"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/checkbox/#api",
-      "entry": "checkbox",
+      "entry": "forms",
       "exportAs": "bsCheck",
       "inputs": [
         {
@@ -2299,7 +2299,7 @@
         "bsControl"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/form-control/#api",
-      "entry": "form-control",
+      "entry": "forms",
       "exportAs": "bsControl",
       "inputs": [
         {
@@ -2998,7 +2998,7 @@
         "bsDualRange"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/range/#api",
-      "entry": "range",
+      "entry": "forms",
       "exportAs": "bsDualRange",
       "inputs": [
         {
@@ -3351,7 +3351,7 @@
         "bsFormAdorn"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/form-adorn/#api",
-      "entry": "form-adorn",
+      "entry": "forms",
       "exportAs": "bsFormAdorn",
       "inputs": [
         {
@@ -3391,7 +3391,7 @@
         "bsFormAdornIcon"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/form-adorn/#api",
-      "entry": "form-adorn",
+      "entry": "forms",
       "exportAs": null,
       "inputs": [],
       "kind": "directive",
@@ -3406,7 +3406,7 @@
         "bsFormAdornText"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/form-adorn/#api",
-      "entry": "form-adorn",
+      "entry": "forms",
       "exportAs": null,
       "inputs": [],
       "kind": "directive",
@@ -3421,7 +3421,7 @@
         "bsFormControl"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/form-control/#api",
-      "entry": "form-control",
+      "entry": "forms",
       "exportAs": "bsFormControl",
       "inputs": [
         {
@@ -3523,7 +3523,7 @@
         "bsFormField"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/field/#api",
-      "entry": "field",
+      "entry": "forms",
       "exportAs": "bsFormField",
       "inputs": [
         {
@@ -3548,7 +3548,7 @@
         "bsFormFloating"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/floating-labels/#api",
-      "entry": "floating-labels",
+      "entry": "forms",
       "exportAs": "bsFormFloating",
       "inputs": [
         {
@@ -3573,7 +3573,7 @@
         "bsFormLabel"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/field/#api",
-      "entry": "field",
+      "entry": "forms",
       "exportAs": null,
       "inputs": [],
       "kind": "directive",
@@ -3590,7 +3590,7 @@
         "bsFormText"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/field/#api",
-      "entry": "field",
+      "entry": "forms",
       "exportAs": null,
       "inputs": [
         {
@@ -3685,7 +3685,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/getting-started/services/",
-      "entry": null,
+      "entry": "icon",
       "exportAs": null,
       "inputs": [],
       "kind": "service",
@@ -3700,7 +3700,7 @@
         "bsInputGroup"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/input-group/#api",
-      "entry": "input-group",
+      "entry": "forms",
       "exportAs": null,
       "inputs": [
         {
@@ -3729,7 +3729,7 @@
         "bsInputGroupText"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/input-group/#api",
-      "entry": "input-group",
+      "entry": "forms",
       "exportAs": null,
       "inputs": [],
       "kind": "directive",
@@ -3744,7 +3744,7 @@
         "bsInvalidFeedback"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/validation/#api",
-      "entry": "validation",
+      "entry": "forms",
       "exportAs": null,
       "inputs": [
         {
@@ -3778,7 +3778,7 @@
         "bsLabel"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/field/#api",
-      "entry": "field",
+      "entry": "forms",
       "exportAs": null,
       "inputs": [],
       "kind": "directive",
@@ -3894,7 +3894,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/getting-started/services/",
-      "entry": null,
+      "entry": "util",
       "exportAs": null,
       "inputs": [],
       "kind": "service",
@@ -4178,7 +4178,7 @@
         "bsNavOverflow"
       ],
       "docUrl": "https://bootstrap-ng.com/components/nav-overflow/#api",
-      "entry": "nav-overflow",
+      "entry": "nav",
       "exportAs": "bsNavOverflow",
       "inputs": [
         {
@@ -4559,7 +4559,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/getting-started/services/",
-      "entry": null,
+      "entry": "util",
       "exportAs": null,
       "inputs": [],
       "kind": "type",
@@ -4777,7 +4777,7 @@
         "bsRadio"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/radio/#api",
-      "entry": "radio",
+      "entry": "forms",
       "exportAs": "bsRadio",
       "inputs": [
         {
@@ -4849,7 +4849,7 @@
         "bsRange"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/range/#api",
-      "entry": "range",
+      "entry": "forms",
       "exportAs": "bsRange",
       "inputs": [
         {
@@ -4909,7 +4909,7 @@
         "bsRange"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/range/#api",
-      "entry": "range",
+      "entry": "forms",
       "exportAs": "bsRangeInput",
       "inputs": [
         {
@@ -5286,7 +5286,7 @@
         "bsStrength"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/password-strength/#api",
-      "entry": "password-strength",
+      "entry": "strength",
       "exportAs": "bsStrength",
       "inputs": [
         {
@@ -5402,7 +5402,7 @@
         "bsStrengthText"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/password-strength/#api",
-      "entry": "password-strength",
+      "entry": "strength",
       "exportAs": null,
       "inputs": [
         {
@@ -5452,7 +5452,7 @@
         "bsSwitch"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/switch/#api",
-      "entry": "switch",
+      "entry": "forms",
       "exportAs": "bsSwitch",
       "inputs": [
         {
@@ -5501,7 +5501,7 @@
         "bsSwitch"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/switch/#api",
-      "entry": "switch",
+      "entry": "forms",
       "exportAs": "bsSwitchInput",
       "inputs": [
         {
@@ -5542,7 +5542,7 @@
         "bsTab"
       ],
       "docUrl": "https://bootstrap-ng.com/components/tab/#api",
-      "entry": "tab",
+      "entry": "tabs",
       "exportAs": "bsTab",
       "inputs": [
         {
@@ -5576,7 +5576,7 @@
         "bsTabContent"
       ],
       "docUrl": "https://bootstrap-ng.com/components/tab/#api",
-      "entry": "tab",
+      "entry": "tabs",
       "exportAs": "bsTabContent",
       "inputs": [
         {
@@ -6226,7 +6226,7 @@
         "bsTabPane"
       ],
       "docUrl": "https://bootstrap-ng.com/components/tab/#api",
-      "entry": "tab",
+      "entry": "tabs",
       "exportAs": "bsTabPane",
       "inputs": [
         {
@@ -6251,7 +6251,7 @@
         "bsTabs"
       ],
       "docUrl": "https://bootstrap-ng.com/components/tab/#api",
-      "entry": "tab",
+      "entry": "tabs",
       "exportAs": "bsTabs",
       "inputs": [
         {
@@ -6298,7 +6298,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/getting-started/services/",
-      "entry": null,
+      "entry": "util",
       "exportAs": null,
       "inputs": [],
       "kind": "type",
@@ -6313,7 +6313,7 @@
         "bsToast"
       ],
       "docUrl": "https://bootstrap-ng.com/components/toasts/#api",
-      "entry": "toasts",
+      "entry": "toast",
       "exportAs": "bsToast",
       "inputs": [
         {
@@ -6393,7 +6393,7 @@
         "bsToastClose"
       ],
       "docUrl": "https://bootstrap-ng.com/components/toasts/#api",
-      "entry": "toasts",
+      "entry": "toast",
       "exportAs": null,
       "inputs": [],
       "kind": "directive",
@@ -6406,7 +6406,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/getting-started/services/",
-      "entry": null,
+      "entry": "toast",
       "exportAs": null,
       "inputs": [],
       "kind": "service",
@@ -6685,7 +6685,7 @@
         "bsValidate"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/validation/#api",
-      "entry": "validation",
+      "entry": "forms",
       "exportAs": "bsValidate",
       "inputs": [
         {
@@ -6714,7 +6714,7 @@
         "bsValidFeedback"
       ],
       "docUrl": "https://bootstrap-ng.com/forms/validation/#api",
-      "entry": "validation",
+      "entry": "forms",
       "exportAs": null,
       "inputs": [
         {
@@ -6746,7 +6746,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/getting-started/services/",
-      "entry": null,
+      "entry": "icon",
       "exportAs": null,
       "inputs": [],
       "kind": "function",
@@ -6759,7 +6759,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/getting-started/services/",
-      "entry": null,
+      "entry": "util",
       "exportAs": null,
       "inputs": [],
       "kind": "function",
@@ -6772,7 +6772,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/getting-started/services/",
-      "entry": null,
+      "entry": "icon",
       "exportAs": null,
       "inputs": [],
       "kind": "function",
@@ -6785,7 +6785,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/getting-started/services/",
-      "entry": null,
+      "entry": "icon",
       "exportAs": null,
       "inputs": [],
       "kind": "function",
@@ -6798,7 +6798,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/getting-started/services/",
-      "entry": null,
+      "entry": "icon",
       "exportAs": null,
       "inputs": [],
       "kind": "function",
@@ -6850,7 +6850,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/forms/datepicker/#api",
-      "entry": "datepicker",
+      "entry": "calendar",
       "exportAs": null,
       "inputs": [],
       "kind": "config",
@@ -6967,7 +6967,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/forms/form-control/#api",
-      "entry": "form-control",
+      "entry": "forms",
       "exportAs": null,
       "inputs": [],
       "kind": "config",
@@ -6980,7 +6980,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/getting-started/services/#icon-registry",
-      "entry": null,
+      "entry": "icon",
       "exportAs": null,
       "inputs": [],
       "kind": "config",
@@ -7006,7 +7006,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/components/nav-overflow/#api",
-      "entry": "nav-overflow",
+      "entry": "nav",
       "exportAs": null,
       "inputs": [],
       "kind": "config",
@@ -7058,7 +7058,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/forms/range/#api",
-      "entry": "range",
+      "entry": "forms",
       "exportAs": null,
       "inputs": [],
       "kind": "config",
@@ -7110,7 +7110,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/forms/password-strength/#api",
-      "entry": "password-strength",
+      "entry": "strength",
       "exportAs": null,
       "inputs": [],
       "kind": "config",
@@ -7136,7 +7136,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/components/toasts/#api",
-      "entry": "toasts",
+      "entry": "toast",
       "exportAs": null,
       "inputs": [],
       "kind": "config",
@@ -7175,7 +7175,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/getting-started/services/",
-      "entry": null,
+      "entry": "util",
       "exportAs": null,
       "inputs": [],
       "kind": "function",
@@ -7188,7 +7188,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/getting-started/services/",
-      "entry": null,
+      "entry": "util",
       "exportAs": null,
       "inputs": [],
       "kind": "function",
@@ -7201,7 +7201,7 @@
     {
       "attributes": [],
       "docUrl": "https://bootstrap-ng.com/getting-started/services/",
-      "entry": null,
+      "entry": "util",
       "exportAs": null,
       "inputs": [],
       "kind": "function",

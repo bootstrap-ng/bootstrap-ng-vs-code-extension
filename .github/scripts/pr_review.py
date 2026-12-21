@@ -23,6 +23,7 @@ MAX_GUIDELINES_CHARS = 10000
 MAX_DIFF_CHARS = 65000
 BOT_LOGIN = "github-actions[bot]"
 COMMENT_MARKER = "<!-- ollama-pro-pr-review -->"
+APPROVAL_BODY = "Ollama Pro review found no issues."
 # Hidden state in the comment: findings and resolved findings, base64 JSON.
 STATE_PREFIX = "<!-- ollama-state:"
 STATUS_MARKER = "<!-- ollama-status -->"
@@ -668,6 +669,18 @@ def mark_not_reviewed(existing: dict | None, reason: str) -> None:
     upsert_comment("\n".join(lines), existing)
 
 
+def is_own(review: dict) -> bool:
+    """Return True for an approval (or dismissed approval) made by this script.
+
+    The other AI reviewers approve as the same bot, so match on the body too.
+    """
+    return (
+        is_bot(review.get("user"))
+        and review.get("state") in ("APPROVED", "DISMISSED")
+        and APPROVAL_BODY in (review.get("body") or "")
+    )
+
+
 def update_approval(clean: bool) -> bool:
     """Approve a clean PR once, and dismiss that approval if findings appear later.
 
@@ -677,11 +690,7 @@ def update_approval(clean: bool) -> bool:
     Returns True when the PR is clean and carries the bot's approval.
     """
     pr_number = os.environ["PR_NUMBER"]
-    reviews = [
-        r
-        for r in list_all(f"/pulls/{pr_number}/reviews")
-        if is_bot(r.get("user")) and r.get("state") in ("APPROVED", "DISMISSED")
-    ]
+    reviews = [r for r in list_all(f"/pulls/{pr_number}/reviews") if is_own(r)]
     approved = bool(reviews) and reviews[-1].get("state") == "APPROVED"
 
     try:
@@ -692,7 +701,7 @@ def update_approval(clean: bool) -> bool:
                 {
                     "commit_id": os.environ["HEAD_SHA"],
                     "event": "APPROVE",
-                    "body": "Ollama Pro review found no issues.",
+                    "body": APPROVAL_BODY,
                 },
             )
             print("Approved the pull request.")

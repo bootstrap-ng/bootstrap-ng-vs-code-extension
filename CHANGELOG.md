@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Template reference variables: typing `#` on an element offers a reference for each bootstrap-ng directive on it, such as `#alert="bsAlert"` or `#datepicker="bsDatepicker"`, and the value of `#name=""` or `ref-name=""` completes to the names those directives export. Hovering a reference shows the directive's docs, and **Open Documentation** works on it.
+- Warn when a reference names a bootstrap-ng export that no directive on the element provides, which Angular rejects at build time, such as `#alert="bsAlrt"` or `#menu="bsMenu"` without `bsMenu`. Misspelled names have a quick fix. Turn it off with `bootstrap-ng.validateAttributeValues`.
 - Faster diagnostics while typing: a changed template or component is diagnosed once typing pauses (200 ms) instead of on every keystroke, and saves or other changes that leave the text as it was no longer trigger a re-check.
 - Quick fixes reuse the diagnostics already computed for the current version of the document instead of parsing it again on every cursor move.
 - Template parsing is about 40% faster, which speeds up diagnostics, completions and hovers in large templates.

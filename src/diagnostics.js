@@ -5,11 +5,13 @@ const { componentTemplateRanges } = require("./angular-component");
 const { parseTags } = require("./context");
 const { missingInlineImports, missingTemplateImports } = require("./imports");
 const { translate } = require("./l10n");
+const { exporterOf, exportsOn, isReference } = require("./references");
 
 const DATA_API_CODE = "bootstrap5-data-api";
 const INVALID_VALUE_CODE = "invalid-value";
 const MISPLACED_CODE = "misplaced-directive";
 const MISSING_IMPORT_CODE = "missing-import";
+const UNKNOWN_REFERENCE_CODE = "unknown-reference";
 
 /*
  * Data attributes that move onto the same element as a bootstrap-ng directive
@@ -256,6 +258,63 @@ function enumDiagnostic(attribute, directives) {
 }
 
 /*
+ * A template reference such as `#alert="bsAlrt"` whose value no directive on
+ * the element exports, which Angular rejects at build time. Only values that
+ * look like bootstrap-ng names are checked, so `#model="ngModel"` is left
+ * alone.
+ */
+function referenceDiagnostic(tag, attribute) {
+  if (!isReference(attribute) || !/^bs[A-Za-z]/u.test(attribute.value ?? "")) {
+    return null;
+  }
+
+  const available = exportsOn(tag.name, tag.attributes).map(
+    (symbol) => symbol.exportAs,
+  );
+
+  if (available.includes(attribute.value)) {
+    return null;
+  }
+
+  const target = {
+    end: attribute.valueEnd,
+    start: attribute.valueStart,
+    value: attribute.value,
+  };
+  const exporter = exporterOf(attribute.value);
+  let message = translate(
+    '{0}="{1}" is not exported by a bootstrap-ng directive on this element.',
+    attribute.rawName,
+    attribute.value,
+  );
+
+  if (exporter) {
+    message = translate(
+      '{0}="{1}" needs {2} on this element.',
+      attribute.rawName,
+      attribute.value,
+      exporter.name,
+    );
+  } else if (available.length > 0) {
+    message = translate(
+      '{0}="{1}" is not exported by a bootstrap-ng directive on this element. Expected {2}.',
+      attribute.rawName,
+      attribute.value,
+      available.join(", "),
+    );
+  }
+
+  return {
+    code: UNKNOWN_REFERENCE_CODE,
+    end: target.end,
+    fixes: exporter ? [] : valueFixes(target, available),
+    message,
+    severity: "warning",
+    start: target.start,
+  };
+}
+
+/*
  * Start of an attribute including the whitespace before it, so removing it
  * leaves the tag tidy.
  */
@@ -416,6 +475,12 @@ function diagnoseTag(html, tag, settings) {
       if (enumItem) {
         items.push(enumItem);
       }
+
+      const referenceItem = referenceDiagnostic(tag, attribute);
+
+      if (referenceItem) {
+        items.push(referenceItem);
+      }
     }
 
     if (settings.hintBootstrap5DataApi) {
@@ -531,4 +596,5 @@ module.exports = {
   closestValues,
   diagnose,
   MISSING_IMPORT_CODE,
+  UNKNOWN_REFERENCE_CODE,
 };

@@ -5,6 +5,7 @@ const { classes, documentationForClass } = require("./classes");
 const { analyze } = require("./context");
 const { translate } = require("./l10n");
 const { documentationFor } = require("./markdown");
+const { exportsOn, isReference, variableName } = require("./references");
 const { templateSnippets } = require("./snippets");
 
 function namesOf(attributes) {
@@ -243,7 +244,44 @@ function outputItems(directive, context, wrapper) {
   });
 }
 
+/*
+ * `#` starts a template reference variable, such as `#alert="bsAlert"`, for
+ * each directive on the element that has an exportAs name.
+ */
+function referenceItems(context) {
+  return exportsOn(context.tagName, context.attributes).map((symbol) =>
+    located(context, {
+      detail: symbol.name,
+      documentation: documentationFor(symbol),
+      filterText: `#${variableName(symbol.exportAs)}`,
+      insertText: `#\${1:${variableName(symbol.exportAs)}}="${symbol.exportAs}"`,
+      kind: "Reference",
+      label: `#${variableName(symbol.exportAs)}="${symbol.exportAs}"`,
+      snippet: true,
+      sortText: `0-${symbol.exportAs}`,
+    }),
+  );
+}
+
+function referenceValueItems(context) {
+  return exportsOn(context.tagName, context.attributes).map((symbol) =>
+    located(context, {
+      detail: symbol.name,
+      documentation: documentationFor(symbol),
+      filterText: symbol.exportAs,
+      insertText: symbol.exportAs,
+      kind: "Reference",
+      label: symbol.exportAs,
+      sortText: `0-${symbol.exportAs}`,
+    }),
+  );
+}
+
 function attributeCompletions(context) {
+  if (context.prefix.startsWith("#")) {
+    return referenceItems(context);
+  }
+
   const wrapper = wrapperOf(context.prefix);
   const directives = index.directivesFor(
     context.tagName,
@@ -315,6 +353,10 @@ function classCompletions(context) {
 function valueCompletions(context) {
   if (context.expression) {
     return [];
+  }
+
+  if (isReference(context.attribute)) {
+    return referenceValueItems(context);
   }
 
   const directives = index.directivesFor(

@@ -4,6 +4,7 @@ const { index } = require("./catalog");
 const { classByName, documentationForClass } = require("./classes");
 const { analyze } = require("./context");
 const { documentationFor, inputDocumentation } = require("./markdown");
+const { exportsOn, isReference } = require("./references");
 
 /*
  * The import context only covers the text before the cursor, for completion,
@@ -70,11 +71,30 @@ function owns(symbol, name) {
   );
 }
 
+// The directive a reference such as `#alert="bsAlert"` points to.
+function referencedDirective(context) {
+  if (!isReference(context.attribute)) {
+    return null;
+  }
+
+  return (
+    exportsOn(context.tagName, context.attributes).find(
+      (symbol) => symbol.exportAs === context.attribute.value,
+    ) ?? null
+  );
+}
+
 function hoverAttribute(context) {
   const name = context.attribute?.name;
 
   if (!name) {
     return null;
+  }
+
+  if (isReference(context.attribute)) {
+    const symbol = referencedDirective(context);
+
+    return symbol ? hoverResult(context, documentationFor(symbol)) : null;
   }
 
   const directives = scopedDirectives(context);
@@ -161,6 +181,10 @@ function symbolAt(text, offset, languageId) {
 
   if (context.kind !== "attribute-name" && context.kind !== "attribute-value") {
     return null;
+  }
+
+  if (isReference(context.attribute)) {
+    return referencedDirective(context);
   }
 
   const name = context.attribute?.name;

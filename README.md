@@ -15,6 +15,7 @@ Commands, settings, diagnostics, hovers, and the import quick fix follow the VS 
 - Completions for `bs*` directives, their inputs and outputs, and documented values such as `theme` and `bsButton="outline"`, in HTML templates and inline Angular `template` strings.
 - Completions and hovers for Bootstrap 6 CSS classes in `class` attributes, including responsive variants such as `sm:d-flex` and `md:col-6`. Class hovers show the full CSS with a color swatch beside each color, in light and dark mode.
 - Completions for `bootstrap-ng` imports.
+- Completions and hovers for template reference variables such as `#alert="bsAlert"`, with a warning and quick fix when a reference names an export no directive on the element provides, such as `#alert="bsAlrt"`.
 - Hovers with a short description and a link to the docs.
 - Snippets for common components and form controls (`bs-alert`, `bs-dialog`, `bs-form-field`, and others).
 - Warnings when a static attribute value, or a string literal bound to an input such as `[theme]="'primray'"`, is outside the documented set, with a quick fix for close matches such as `theme="primray"` to `theme="primary"`.
@@ -26,7 +27,7 @@ Commands, settings, diagnostics, hovers, and the import quick fix follow the VS 
 
 ## Settings
 
-- `bootstrap-ng.validateAttributeValues` warns about unknown static values and bound string literals. Default: `true`.
+- `bootstrap-ng.validateAttributeValues` warns about unknown static values, bound string literals and template references. Default: `true`.
 - `bootstrap-ng.hintBootstrap5DataApi` hints about Bootstrap 5 data attributes. Default: `true`.
 - `bootstrap-ng.validateHostElements` warns when a directive is on an element its selector does not match, such as `bsButton` on a `div` or `bsCheck` on a radio input, so Angular ignores it. Default: `true`.
 - `bootstrap-ng.validateImports` warns when a directive is used in a standalone component template but not imported. Default: `true`.

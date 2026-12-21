@@ -9,14 +9,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: gemini-pr-review-${{ github.event.pull_request.number }}
+  group: pr-review-gemini-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   review:
+    # Dependabot runs don't get GEMINI_API_KEY, so skip them before a runner starts.
     if: >-
       !github.event.pull_request.draft &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -101,14 +103,46 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          # Optional repo variable: a model with its own quota, tried when GEMINI_MODEL's
+          # quota is used up (free-tier quotas are per model).
+          GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL }}
           GEMINI_CLI_TRUST_WORKSPACE: "true"
           GITHUB_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
-          ADDITIONAL_CONTEXT: Follow the repository guidelines in AGENTS.md.
+          ADDITIONAL_CONTEXT: >-
+            Follow the repository guidelines in AGENTS.md. Comment only on real bugs,
+            security issues, performance problems and breaking changes, each with a concrete
+            fix; skip style nits that Prettier or ESLint already enforce.
         run: |
-          args=(--yolo --prompt "/pr-code-review")
-          if [ -n "$GEMINI_MODEL" ]; then
-            args+=(--model "$GEMINI_MODEL")
+          set -uo pipefail
+          log="$RUNNER_TEMP/gemini.log"
+
+          review() {
+            local args=(--yolo --prompt "/pr-code-review")
+            if [ -n "$1" ]; then
+              args+=(--model "$1")
+            fi
+            gemini "${args[@]}" 2>&1 | tee "$log"
+          }
+
+          # Quota and capacity errors come from Google, not the PR, so they leave a
+          # warning instead of a failed check. Match only the error that ended the run:
+          # the CLI also logs (and retries) passing 503s.
+          ended_with() {
+            grep -qE "critical error occurred:.*($1)" "$log"
+          }
+          out_of_quota() {
+            ended_with 'quota|Status: 429'
+          }
+
+          review "$GEMINI_MODEL" && exit 0
+          if out_of_quota && [ -n "$GEMINI_FALLBACK_MODEL" ]; then
+            echo "::notice::Gemini quota used up; retrying with $GEMINI_FALLBACK_MODEL."
+            review "$GEMINI_FALLBACK_MODEL" && exit 0
           fi
-          gemini "${args[@]}"
+          if out_of_quota || ended_with 'high demand|UNAVAILABLE|Status: 503'; then
+            echo "::warning::Gemini is out of quota or overloaded; this commit was not reviewed."
+            exit 0
+          fi
+          exit 1

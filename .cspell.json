@@ -1,9 +1,11 @@
 {
   "version": "0.2",
   "words": [
+    "anthropics",
     "coliff",
     "esac",
     "esbenp",
+    "gsub",
     "hstack",
     "mypy",
     "nvmrc",

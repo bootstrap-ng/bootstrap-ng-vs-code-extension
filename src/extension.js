@@ -29,6 +29,16 @@ const PACKAGE_SELECTOR = [
 
 const FIX_ALL_KIND = vscode.CodeActionKind.SourceFixAll.append("bootstrap-ng");
 
+// Wait for a pause in typing before diagnosing a changed document again.
+const DIAGNOSTIC_DELAY = 200;
+
+/*
+ * The last diagnose result for each document, by URI, with the version it
+ * was computed for, so code actions (requested on every cursor move) reuse
+ * it instead of parsing the document again.
+ */
+const latestDiagnostics = new Map();
+
 const SELECTOR = [
   { language: "html", scheme: "file" },
   { language: "html", scheme: "untitled" },
@@ -262,6 +272,7 @@ function refreshDiagnostics(collection, document) {
   }
 
   if (!isSupported(document)) {
+    latestDiagnostics.delete(document.uri.toString());
     collection.delete(document.uri);
     return;
   }
@@ -271,6 +282,10 @@ function refreshDiagnostics(collection, document) {
     document.languageId,
     diagnosticOptions(document),
   );
+  latestDiagnostics.set(document.uri.toString(), {
+    found,
+    version: document.version,
+  });
   collection.set(
     document.uri,
     found.map((item) => toDiagnostic(document, item)),
@@ -278,7 +293,17 @@ function refreshDiagnostics(collection, document) {
 }
 
 function watchDiagnostics(context, collection) {
-  const refreshOne = (document) => refreshDiagnostics(collection, document);
+  const timers = new Map();
+  const cancel = (document) => {
+    const key = document.uri.toString();
+
+    clearTimeout(timers.get(key));
+    timers.delete(key);
+  };
+  const refreshOne = (document) => {
+    cancel(document);
+    refreshDiagnostics(collection, document);
+  };
   const refresh = (document) => {
     refreshOne(document);
 
@@ -289,14 +314,44 @@ function watchDiagnostics(context, collection) {
       refreshOne(open);
     }
   };
+  // Diagnose once typing pauses rather than on every keystroke.
+  const schedule = (document) => {
+    cancel(document);
+    timers.set(
+      document.uri.toString(),
+      setTimeout(() => refresh(document), DIAGNOSTIC_DELAY),
+    );
+  };
 
   context.subscriptions.push(
     collection,
+    {
+      dispose() {
+        for (const timer of timers.values()) {
+          clearTimeout(timer);
+        }
+
+        timers.clear();
+        latestDiagnostics.clear();
+      },
+    },
     vscode.workspace.onDidOpenTextDocument(refresh),
-    vscode.workspace.onDidChangeTextDocument((event) =>
-      refresh(event.document),
-    ),
+    vscode.workspace.onDidChangeTextDocument((event) => {
+      const { document } = event;
+
+      // Saving or a change to the dirty state alone leaves the text as it was.
+      if (event.contentChanges.length === 0) {
+        return;
+      }
+
+      if (isSupported(document) || isPackageJson(document)) {
+        schedule(document);
+      }
+    }),
     vscode.workspace.onDidCloseTextDocument((document) => {
+      cancel(document);
+      latestDiagnostics.delete(document.uri.toString());
+
       if (isPackageJson(document)) {
         /*
          * VS Code also closes the package.json files the startup scan read,
@@ -548,11 +603,15 @@ function matchingDiagnostic(context, item, range) {
 
 function diagnosticFixes(document, range, context) {
   const actions = [];
-  const found = diagnose(
-    document.getText(),
-    document.languageId,
-    readOptions(),
-  );
+  const latest = latestDiagnostics.get(document.uri.toString());
+  /*
+   * Only template diagnostics carry fixes, and the import options that
+   * refreshDiagnostics adds do not change them, so its result can be reused.
+   */
+  const found =
+    latest?.version === document.version
+      ? latest.found
+      : diagnose(document.getText(), document.languageId, readOptions());
 
   for (const item of found) {
     if (!item.fixes?.length) {

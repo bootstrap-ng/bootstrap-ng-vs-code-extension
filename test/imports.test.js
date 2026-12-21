@@ -210,24 +210,47 @@ export class B {}
     assert.deepEqual(classNamesIn("<motion.div bsRange>"), ["BsRange"]);
   });
 
-  it("extends an existing bootstrap-ng subpath import", () => {
+  it("extends the subpath import of the directive's own entry point", () => {
     const source = `import { Component } from '@angular/core';
 import { BsButton } from 'bootstrap-ng/button';
+import { BsCheck } from 'bootstrap-ng/forms';
 
 @Component({
   selector: 'app-root',
-  imports: [BsButton],
+  imports: [BsButton, BsCheck],
+  template: \`<div bsAlert></div><input type="checkbox" bsSwitch>\`,
+})
+export class App {}
+`;
+    const next = applyEdits(
+      source,
+      buildImportEdits(source, ["BsAlert", "BsSwitch"]),
+    );
+
+    assert.match(next, /import \{ BsButton \} from 'bootstrap-ng\/button';/u);
+    assert.match(
+      next,
+      /import \{ BsCheck, BsSwitch \} from 'bootstrap-ng\/forms';/u,
+    );
+    assert.match(next, /import \{ BsAlert \} from 'bootstrap-ng';/u);
+  });
+
+  it("prefers the root import over subpath imports", () => {
+    const source = `import { Component } from '@angular/core';
+import { BsButton } from 'bootstrap-ng/button';
+import { BsBadge } from 'bootstrap-ng';
+
+@Component({
+  selector: 'app-root',
+  imports: [BsButton, BsBadge],
   template: \`<div bsAlert></div>\`,
 })
 export class App {}
 `;
     const next = applyEdits(source, buildImportEdits(source, ["BsAlert"]));
 
-    assert.doesNotMatch(next, /from 'bootstrap-ng';/u);
-    assert.match(
-      next,
-      /import \{ BsButton, BsAlert \} from 'bootstrap-ng\/button';/u,
-    );
+    assert.match(next, /import \{ BsButton \} from 'bootstrap-ng\/button';/u);
+    assert.match(next, /import \{ BsBadge, BsAlert \} from 'bootstrap-ng';/u);
   });
 
   it("ignores directives in template literals outside @Component", () => {

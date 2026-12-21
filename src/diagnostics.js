@@ -197,7 +197,7 @@ function enumTarget(attribute) {
     return boundLiteral(attribute);
   }
 
-  if (attribute.quote !== '"' && attribute.quote !== "'") {
+  if (attribute.value === null) {
     return null;
   }
 
@@ -210,10 +210,18 @@ function enumTarget(attribute) {
   };
 }
 
-function enumDiagnostic(attribute, directives) {
+function enumDiagnostic(attribute, directives, templateLiteral) {
   const target = enumTarget(attribute);
 
-  if (!target?.value || target.value.includes("{{")) {
+  /*
+   * Leave interpolations alone: Angular's {{ }}, and ${ } in an inline
+   * template literal, where it is TypeScript rather than text.
+   */
+  if (
+    !target?.value ||
+    target.value.includes("{{") ||
+    (templateLiteral && target.value.includes("${"))
+  ) {
     return null;
   }
 
@@ -411,7 +419,11 @@ function diagnoseTag(html, tag, settings) {
 
   for (const attribute of tag.attributes) {
     if (settings.validateAttributeValues) {
-      const enumItem = enumDiagnostic(attribute, directives);
+      const enumItem = enumDiagnostic(
+        attribute,
+        directives,
+        settings.templateLiteral === true,
+      );
 
       if (enumItem) {
         items.push(enumItem);
@@ -512,7 +524,12 @@ function diagnose(text, languageId, options = {}) {
       continue;
     }
 
-    found.push(...diagnoseHtml(range.content, range.start, settings));
+    found.push(
+      ...diagnoseHtml(range.content, range.start, {
+        ...settings,
+        templateLiteral: range.quote === "`",
+      }),
+    );
   }
 
   if (settings.validateImports) {

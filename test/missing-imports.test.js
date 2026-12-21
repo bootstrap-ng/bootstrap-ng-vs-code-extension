@@ -182,14 +182,23 @@ describe("missing import diagnostics", () => {
     assert.deepEqual(missingInlineImports(source), []);
   });
 
-  it("ignores templateUrl components without a standalone imports array", () => {
-    const moduleStyle = EXTERNAL.replace("imports: [BsButton],\n  ", "");
-
-    assert.deepEqual(
+  it("flags templateUrl components without an imports array", () => {
+    // Angular 21 components are standalone unless they say otherwise.
+    const noImports = EXTERNAL.replace("imports: [BsButton],\n  ", "");
+    const names = (source) =>
       diagnose(TEMPLATE, "html", {
-        componentSource: moduleStyle,
+        componentSource: source,
         templateFile: "app.html",
-      }).filter((item) => item.code === MISSING_IMPORT_CODE),
+      })
+        .filter((item) => item.code === MISSING_IMPORT_CODE)
+        .map((item) => item.message);
+
+    assert.equal(names(noImports).length, 2);
+    assert.match(names(noImports)[0], /BsButton/u);
+    assert.deepEqual(
+      names(
+        noImports.replace("selector: 'app-root',", "$&\n  standalone: false,"),
+      ),
       [],
     );
   });

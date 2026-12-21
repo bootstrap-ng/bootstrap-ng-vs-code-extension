@@ -352,28 +352,62 @@ function createImport(tsText, names) {
   };
 }
 
-function importStatementEdit(tsText, names) {
-  if (names.length === 0) {
-    return null;
-  }
-
+function bootstrapNgImports(tsText) {
   const pattern =
-    /import\s+\{(?<body>[^}]*)\}\s*from\s*['"]bootstrap-ng(?:\/[^'"]*)?['"]/gu;
-  let match = null;
+    /import\s+\{(?<body>[^}]*)\}\s*from\s*['"]bootstrap-ng(?:\/(?<entry>[^'"]*))?['"]/gu;
+  const found = new Map();
 
-  for (const found of tsText.matchAll(pattern)) {
-    match = found;
+  for (const match of tsText.matchAll(pattern)) {
+    const entry = match.groups.entry ?? null;
 
-    if (/from\s*['"]bootstrap-ng['"]/u.test(found[0])) {
-      break;
+    if (!found.has(entry)) {
+      found.set(entry, match);
     }
   }
 
-  if (!match) {
-    return createImport(tsText, names);
+  return found;
+}
+
+/*
+ * Adds names to the root bootstrap-ng import. Without one, a name joins the
+ * import of its own entry point, such as BsAlert to 'bootstrap-ng/alert',
+ * because an entry point exports only its own symbols. The rest get a new
+ * root import.
+ */
+function importStatementEdits(tsText, names) {
+  if (names.length === 0) {
+    return [];
   }
 
-  return braceEdit(match, names);
+  const existing = bootstrapNgImports(tsText);
+  const root = existing.get(null);
+
+  if (root) {
+    return [braceEdit(root, names)];
+  }
+
+  const byEntry = new Map();
+  const leftover = [];
+
+  for (const name of names) {
+    const entry = index.symbol(name)?.entry;
+    const match = entry ? existing.get(entry) : null;
+
+    if (!match) {
+      leftover.push(name);
+      continue;
+    }
+
+    byEntry.set(match, [...(byEntry.get(match) ?? []), name]);
+  }
+
+  const edits = [...byEntry].map(([match, listed]) => braceEdit(match, listed));
+
+  if (leftover.length > 0) {
+    edits.push(createImport(tsText, leftover));
+  }
+
+  return edits;
 }
 
 function listEdit(array, names) {
@@ -533,31 +567,18 @@ function buildImportEdits(tsText, classNames, options = {}) {
     (name) => needed.has(name) && !imported.has(name),
   );
 
-  return [importStatementEdit(tsText, needImport), ...componentEdits].filter(
-    Boolean,
-  );
+  return [
+    ...importStatementEdits(tsText, needImport),
+    ...componentEdits,
+  ].filter(Boolean);
 }
 
+/*
+ * Components are standalone unless they say `standalone: false`, because
+ * bootstrap-ng needs Angular 21 or later.
+ */
 function isStandalone(tsText, component) {
-  const body = tsText.slice(component.open, component.close + 1);
-
-  if (declaredInNgModule(tsText, component)) {
-    return false;
-  }
-
-  if (/\bstandalone\s*:\s*true\b/u.test(body)) {
-    return true;
-  }
-
-  if (/\bimports\s*:/u.test(body)) {
-    return true;
-  }
-
-  /*
-   * `templateUrl` without an imports array usually points at an NgModule
-   * component. Inline templates without either still get checked.
-   */
-  return !/\btemplateUrl\s*:/u.test(body);
+  return !declaredInNgModule(tsText, component);
 }
 
 function unresolvedUsages(tsText, component, usages, base, options = {}) {

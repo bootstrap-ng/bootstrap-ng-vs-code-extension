@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.9 (2026-12-22)
 
 - The `package.json` version warning now flags any `bootstrap-ng` older than `6.0.0-alpha.17`, and the quick fix updates to it.
 - Template reference variables: typing `#` on an element offers a reference for each bootstrap-ng directive on it, such as `#alert="bsAlert"` or `#datepicker="bsDatepicker"`, and the value of `#name=""` or `ref-name=""` completes to the names those directives export. Hovering a reference shows the directive's docs, and **Open Documentation** works on it.

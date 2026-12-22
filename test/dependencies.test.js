@@ -19,7 +19,7 @@ describe("dependency versions", () => {
     const source = `{
   "dependencies": {
     "bootstrap": "^6.0.0-alpha.1",
-    "bootstrap-ng": "6.0.0-alpha.14"
+    "bootstrap-ng": "6.0.0-alpha.16"
   }
 }
 `;
@@ -35,10 +35,10 @@ describe("dependency versions", () => {
     );
     assert.equal(
       found[1].message,
-      "bootstrap-ng 6.0.0-alpha.14 is out of date. Update to 6.0.0-alpha.15.",
+      "bootstrap-ng 6.0.0-alpha.16 is out of date. Update to 6.0.0-alpha.17.",
     );
     assert.equal(source.slice(found[0].start, found[0].end), "^6.0.0-alpha.1");
-    assert.equal(source.slice(found[1].start, found[1].end), "6.0.0-alpha.14");
+    assert.equal(source.slice(found[1].start, found[1].end), "6.0.0-alpha.16");
     assert.equal(source[found[0].start - 1], '"');
     assert.equal(source[found[0].end], '"');
   });
@@ -95,7 +95,7 @@ describe("dependency versions", () => {
       messages(`{
         "dependencies": {
           "bootstrap": "6.0.0-alpha.2",
-          "bootstrap-ng": "^6.0.0-alpha.15"
+          "bootstrap-ng": "^6.0.0-alpha.17"
         }
       }`),
       [],
@@ -108,7 +108,7 @@ describe("dependency versions", () => {
     );
     assert.deepEqual(
       messages(
-        '{"dependencies":{"bootstrap":"6.0.0-alpha.10","bootstrap-ng":"6.0.0-alpha.16"}}',
+        '{"dependencies":{"bootstrap":"6.0.0-alpha.10","bootstrap-ng":"6.0.0-alpha.18"}}',
       ),
       [],
     );
@@ -183,11 +183,11 @@ describe("dependency versions", () => {
     );
     assert.equal(
       updatedSpecifier("^6.0.0-alpha.9", "bootstrap-ng"),
-      "^6.0.0-alpha.15",
+      "^6.0.0-alpha.17",
     );
     assert.equal(
-      updatedSpecifier("6.0.0-alpha.3 || 6.0.0-alpha.16", "bootstrap-ng"),
-      "6.0.0-alpha.15 || 6.0.0-alpha.16",
+      updatedSpecifier("6.0.0-alpha.3 || 6.0.0-alpha.18", "bootstrap-ng"),
+      "6.0.0-alpha.17 || 6.0.0-alpha.18",
     );
   });
 

@@ -133,7 +133,7 @@ test("flags an outdated bootstrap-ng in package.json and offers a fix", async ()
     "package.json diagnostic",
   );
 
-  await findCodeAction(uri, diagnostic.range, "Update to 6.0.0-alpha.15");
+  await findCodeAction(uri, diagnostic.range, "Update to 6.0.0-alpha.17");
 });
 
 test("watches package.json files created and deleted on disk", async () => {

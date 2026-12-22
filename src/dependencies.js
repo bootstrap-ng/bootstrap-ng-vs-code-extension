@@ -7,7 +7,7 @@ const { translate } = require("./l10n");
 // Latest Bootstrap 6 and bootstrap-ng releases. Update these with each release.
 const LATEST = {
   bootstrap: "6.0.0-alpha.2",
-  "bootstrap-ng": "6.0.0-alpha.15",
+  "bootstrap-ng": "6.0.0-alpha.17",
 };
 const OUTDATED_CODE_PREFIX = "outdated:";
 const SECTIONS = new Set([

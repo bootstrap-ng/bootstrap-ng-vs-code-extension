@@ -167,6 +167,7 @@ const SYMBOL_ENTRIES = {
   BsIconRegistry: "icon",
   BsLiveAnnouncer: "util",
   BsPlacement: "util",
+  BsResponsivePlacement: "util",
   BsTheme: "util",
   BsToaster: "toast",
   fontAwesomeIcons: "icon",
@@ -254,7 +255,8 @@ function literalValues(type) {
     values.push(...THEMES);
   }
 
-  if (type.includes("BsPlacement")) {
+  // Lists, such as BsPlacement[], only take a binding, not a placement string.
+  if (/\bBs(?:Responsive)?Placement\b(?!\[\])/u.test(type)) {
     values.push(...placementValues());
   }
 

@@ -5,7 +5,7 @@ const { describe, it } = require("node:test");
 
 const { index, parseSelector } = require("../src/catalog");
 
-// The package entry points of bootstrap-ng 6.0.0-alpha.15.
+// The package entry points of bootstrap-ng 6.0.0-alpha.20.
 const ENTRY_POINTS = new Set([
   "accordion",
   "alert",
@@ -147,6 +147,42 @@ describe("catalog", () => {
         .values.includes("auto"),
     );
     assert.ok(index.symbol("BS_FORMS").members.includes("BsDualRange"));
+  });
+
+  it("includes the bootstrap-ng 6.0.0-alpha.20 inputs and outputs", () => {
+    const input = (name, inputName) =>
+      index.symbol(name).inputs.find((item) => item.name === inputName);
+    const outputs = (name) =>
+      index.symbol(name).outputs.map((output) => output.name);
+
+    assert.deepEqual(input("BsAlert", "role").values, [
+      "alert",
+      "status",
+      "note",
+    ]);
+    assert.equal(input("BsButton", "pressed").model, true);
+    assert.ok(input("BsCollapse", "parent"));
+    assert.ok(input("BsMenu", "reference").values.includes("parent"));
+    assert.ok(input("BsTabPane", "hash").boolean);
+    assert.ok(input("BsTooltip", "customClass"));
+    assert.ok(outputs("BsDialog").includes("closePrevented"));
+    assert.ok(outputs("BsStrength").includes("strengthChange"));
+    assert.equal(index.symbol("BsResponsivePlacement").entry, "util");
+
+    // A list of placements only takes a binding, so it has no string values.
+    assert.deepEqual(input("BsTooltip", "fallbackPlacements").values, []);
+
+    for (const name of [
+      "BsComboboxMenu",
+      "BsDatepicker",
+      "BsMenu",
+      "BsPopover",
+      "BsTooltip",
+      "BsTypeahead",
+    ]) {
+      assert.equal(input(name, "placement").type, "BsResponsivePlacement");
+      assert.ok(input(name, "placement").values.includes("bottom-start"));
+    }
   });
 
   it("keeps shared attributes on the host they belong to", () => {

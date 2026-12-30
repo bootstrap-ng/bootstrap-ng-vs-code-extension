@@ -5,6 +5,7 @@ const { componentTemplateRanges } = require("./angular-component");
 const { parseTags } = require("./context");
 const { missingInlineImports, missingTemplateImports } = require("./imports");
 const { translate } = require("./l10n");
+const { invalidPart, isResponsive } = require("./placements");
 const { exporterOf, exportsOn, isReference } = require("./references");
 
 const DATA_API_CODE = "bootstrap5-data-api";
@@ -212,6 +213,31 @@ function enumTarget(attribute) {
   };
 }
 
+/*
+ * The part of a value that an input does not document, or null when it is
+ * fine. Only a responsive placement, such as "top md:end", has parts.
+ */
+function invalidTarget(input, target) {
+  if (isResponsive(input) && target.value.includes(":")) {
+    const part = invalidPart(input, target.value);
+
+    return (
+      part && {
+        end: target.start + part.end,
+        fixable: part.fixable,
+        start: target.start + part.start,
+        value: part.value,
+      }
+    );
+  }
+
+  const value = target.value.toLowerCase();
+
+  return input.values.some((item) => item.toLowerCase() === value)
+    ? null
+    : { ...target, fixable: true };
+}
+
 function enumDiagnostic(attribute, directives, templateLiteral) {
   const target = enumTarget(attribute);
 
@@ -233,26 +259,24 @@ function enumDiagnostic(attribute, directives, templateLiteral) {
     ),
   );
 
-  if (
-    inputs.length === 0 ||
-    inputs.some((input) =>
-      input.values.some(
-        (value) => value.toLowerCase() === target.value.toLowerCase(),
-      ),
-    )
-  ) {
+  const invalid = inputs.map((input) => invalidTarget(input, target));
+
+  if (inputs.length === 0 || invalid.includes(null)) {
     return null;
   }
 
-  const input = inputs[0];
-  const fixes = valueFixes(
-    target,
-    inputs.flatMap((item) => item.values),
-  );
+  const [input] = inputs;
+  const [found] = invalid;
+  const fixes = found.fixable
+    ? valueFixes(
+        found,
+        inputs.flatMap((item) => item.values),
+      )
+    : [];
 
   return {
     code: INVALID_VALUE_CODE,
-    end: target.end,
+    end: found.end,
     fixes,
     message: translate(
       '{0}="{1}" is not a documented bootstrap-ng value. Expected {2}.',
@@ -261,7 +285,7 @@ function enumDiagnostic(attribute, directives, templateLiteral) {
       expectedText(input),
     ),
     severity: "warning",
-    start: target.start,
+    start: found.start,
   };
 }
 

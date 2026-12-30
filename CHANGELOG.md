@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Fix false missing-import warnings, and duplicate import quick fixes, when a component imports a shared constant such as `SHARED_IMPORTS`, or one of the project's own NgModules such as `SharedModule`. Either can already provide the directive.
+- Fix the import quick fix editing a commented-out `bootstrap-ng` import, or one shown in a template literal, instead of adding a real import.
+- Fix the import quick fix splitting a comment from the last import, and leaving a blank line in files with Windows line endings.
+- Recognize named imports that follow a default import, such as `import shared, { BsAlert } from './shared'`.
+- Fix single-quoted `@Component` keys, such as `'imports': [BsAlert]`, being ignored.
+- Fix a value ending in a backslash, such as `data-path="C:\"`, hiding the rest of the tag and the elements after it from checks, completions and hovers.
+- Fix the Bootstrap 5 tooltip and popover quick fix adding an attribute the element already has, such as a second `bsTooltip` or `placement`. Bound content such as `[title]="text"` or `[attr.data-bs-title]="text"` now moves to `[bsTooltip]`.
+- Stop offering element snippets inside comments, `<script>`, `<style>`, `{{ }}` and control flow expressions.
+
 ## 0.9.9 (2026-12-22)
 
 - The `package.json` version warning now flags any `bootstrap-ng` older than `6.0.0-alpha.17`, and the quick fix updates to it.

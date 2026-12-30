@@ -13,6 +13,26 @@ const { parseTags } = require("./context");
 const { groupMembers, resolveGroupMap } = require("./groups");
 
 const GROUP_NAME = /^[A-Z][A-Z0-9_]+$/u;
+// `{ A }`, or `Default, { A }`, after the import keyword.
+const NAMED_IMPORT =
+  "import\\s+(?:[\\w$]+\\s*,\\s*)?\\{(?<body>[^}]*)\\}\\s*from\\s*";
+// Module specifiers that point into the project rather than at a package.
+const PROJECT_PATH =
+  /^(?:\.|[~#]|@\/|@?(?:app|core|libs?|shared|src)(?:\/|$))/u;
+
+/*
+ * Blanks comments and template literals, keeping every offset, so an import
+ * that is commented out or shown in a code sample is not read as a real one.
+ */
+function withoutInertCode(tsText) {
+  return tsText.replace(
+    /'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\[\s\S]|[^\\`])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/gu,
+    (found) =>
+      found[0] === "'" || found[0] === '"'
+        ? found
+        : found.replace(/[^\r\n]/gu, " "),
+  );
+}
 
 // Comments in an import list or imports array would otherwise hide the next name.
 function withoutComments(body) {
@@ -68,7 +88,7 @@ function listedNames(body, namespaces = new Set()) {
 function namespaceImports(tsText) {
   return new Set(
     Array.from(
-      tsText.matchAll(
+      withoutInertCode(tsText).matchAll(
         /import\s+\*\s+as\s+(?<name>[A-Za-z_$][\w$]*)\s+from\s*['"][^'"\n]+['"]/gu,
       ),
       (match) => match.groups.name,
@@ -135,11 +155,11 @@ function templateClassNames(tsText) {
  */
 function importedNames(tsText) {
   const names = new Map();
-  const pattern = /import\s+\{(?<body>[^}]*)\}\s*from\s*['"][^'"\n]+['"]/gu;
+  const pattern = new RegExp(`${NAMED_IMPORT}['"][^'"\\n]+['"]`, "gu");
   const declaration =
     /^[ \t]*(?:export[ \t]+)?(?:default[ \t]+)?(?:abstract[ \t]+)?class[ \t]+(?<name>[A-Za-z_$][\w$]*)/gmu;
 
-  for (const match of tsText.matchAll(pattern)) {
+  for (const match of withoutInertCode(tsText).matchAll(pattern)) {
     for (const [name, keyword, local] of specifiers(match.groups.body)) {
       names.set(name, keyword === "as" && local ? local : name);
     }
@@ -156,7 +176,7 @@ function importedNames(tsText) {
 
 function referencesTemplate(source, fileName) {
   for (const match of source.matchAll(
-    /templateUrl\s*:\s*['"](?<url>[^'"]+)['"]/gu,
+    /templateUrl['"]?\s*:\s*['"`](?<url>[^'"`]+)['"`]/gu,
   )) {
     const { url } = match.groups;
     const boundary = url.length - fileName.length - 1;
@@ -302,15 +322,15 @@ function insertNames(body, names) {
   return `${listed.replace(/\s*$/u, "")}\n${block}\n`;
 }
 
-function braceEdit(match, names) {
-  const { body } = match.groups;
+function braceEdit(tsText, match, names) {
+  const start = match.index + match[0].indexOf("{") + 1;
+  // The match has its comments blanked, so take the list from the source.
+  const body = tsText.slice(start, start + match.groups.body.length);
   const missing = names.filter((name) => !identifiers(body).includes(name));
 
   if (missing.length === 0) {
     return null;
   }
-
-  const start = match.index + match[0].indexOf("{") + 1;
 
   return { end: start + body.length, start, text: insertNames(body, missing) };
 }
@@ -325,7 +345,7 @@ function lastImport(tsText) {
     /^import\s+(?:type\s+)?(?:[\w$*{},\s]+?\s*from\s*)?(?<quote>['"])[^'"\n]+\k<quote>[ \t]*;?/gmu;
   let last = { end: 0, semicolon: true };
 
-  for (const match of tsText.matchAll(pattern)) {
+  for (const match of withoutInertCode(tsText).matchAll(pattern)) {
     last = {
       end: match.index + match[0].length,
       semicolon: match[0].endsWith(";"),
@@ -343,21 +363,28 @@ function createImport(tsText, names) {
     return { end: 0, start: 0, text: statement };
   }
 
-  const start = tsText[end] === "\n" ? end + 1 : end;
+  // Keep a comment after the last import on its own line.
+  const rest =
+    /[ \t]*(?:\/\/[^\r\n]*|\/\*[^\r\n]*?\*\/[ \t]*)?(?<eol>\r?\n|$)/uy;
+  rest.lastIndex = end;
+  const line = rest.exec(tsText);
+  const start = line ? end + line[0].length : end;
 
   return {
     end: start,
     start,
-    text: tsText[end] === "\n" ? statement : `\n${statement}`,
+    text: line?.groups.eol ? statement : `\n${statement}`,
   };
 }
 
 function bootstrapNgImports(tsText) {
-  const pattern =
-    /import\s+\{(?<body>[^}]*)\}\s*from\s*['"]bootstrap-ng(?:\/(?<entry>[^'"]*))?['"]/gu;
+  const pattern = new RegExp(
+    `${NAMED_IMPORT}['"]bootstrap-ng(?:/(?<entry>[^'"]*))?['"]`,
+    "gu",
+  );
   const found = new Map();
 
-  for (const match of tsText.matchAll(pattern)) {
+  for (const match of withoutInertCode(tsText).matchAll(pattern)) {
     const entry = match.groups.entry ?? null;
 
     if (!found.has(entry)) {
@@ -383,7 +410,7 @@ function importStatementEdits(tsText, names) {
   const root = existing.get(null);
 
   if (root) {
-    return [braceEdit(root, names)];
+    return [braceEdit(tsText, root, names)];
   }
 
   const byEntry = new Map();
@@ -401,7 +428,9 @@ function importStatementEdits(tsText, names) {
     byEntry.set(match, [...(byEntry.get(match) ?? []), name]);
   }
 
-  const edits = [...byEntry].map(([match, listed]) => braceEdit(match, listed));
+  const edits = [...byEntry].map(([match, listed]) =>
+    braceEdit(tsText, match, listed),
+  );
 
   if (leftover.length > 0) {
     edits.push(createImport(tsText, leftover));
@@ -478,9 +507,60 @@ function groupProvided(imported, listed, namespaced, options) {
 }
 
 /*
+ * Whether an imports array lists something of the project's own that can
+ * provide any directive: an array constant such as SHARED_IMPORTS, or an
+ * NgModule such as SharedModule that re-exports directives. Known bootstrap-ng
+ * groups are resolved to their members instead, and package modules are not
+ * expected to re-export bootstrap-ng.
+ */
+function listsSharedImports(tsText, listed, options) {
+  const code = withoutInertCode(tsText);
+  let installed = null;
+  const isGroup = (name) => {
+    installed ??= { groups: resolveGroupMap(options) };
+    return name === "BOOTSTRAP_NG" || groupMembers(name, installed.groups);
+  };
+
+  for (const match of code.matchAll(
+    /^[ \t]*(?:export[ \t]+)?const[ \t]+(?<name>[A-Za-z_$][\w$]*)[^=;\n]*=/gmu,
+  )) {
+    if (listed.has(match.groups.name)) {
+      return true;
+    }
+  }
+
+  const pattern = new RegExp(
+    `${NAMED_IMPORT}['"](?<specifier>[^'"\\n]+)['"]`,
+    "gu",
+  );
+
+  for (const match of code.matchAll(pattern)) {
+    const { body, specifier } = match.groups;
+
+    if (/^(?:@angular|bootstrap-ng)(?:\/|$)/u.test(specifier)) {
+      continue;
+    }
+
+    for (const [name, keyword, alias] of specifiers(body)) {
+      const local = keyword === "as" && alias ? alias : name;
+      const shared =
+        (GROUP_NAME.test(name) && !isGroup(name)) ||
+        (name.endsWith("Module") && PROJECT_PATH.test(specifier));
+
+      if (shared && listed.has(local)) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+/*
  * Which directives a component's imports already provide. An imports value
- * that is not an array literal, a spread, or BOOTSTRAP_NG can provide any
- * directive, so the component counts as importing all of them. Group constants
+ * that is not an array literal, a spread, a shared constant or NgModule, or
+ * BOOTSTRAP_NG can provide any directive, so the component counts as
+ * importing all of them. Group constants
  * such as BS_FORMS or BS_TABS provide each of their member directives.
  */
 function componentResolver(tsText, component, imported, options = {}) {
@@ -500,7 +580,8 @@ function componentResolver(tsText, component, imported, options = {}) {
     Boolean(array && withoutComments(array.body).includes("...")) ||
     (imported.has("BOOTSTRAP_NG") &&
       listed.has(imported.get("BOOTSTRAP_NG"))) ||
-    namespaced.has("BOOTSTRAP_NG");
+    namespaced.has("BOOTSTRAP_NG") ||
+    listsSharedImports(tsText, listed, options);
 
   if (all) {
     return () => true;

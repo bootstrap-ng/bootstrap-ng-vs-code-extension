@@ -122,18 +122,11 @@ function readValue(text, state) {
 }
 
 function quotedValue(text, index, quote, base) {
+  // A backslash is plain text in HTML, so title="C:\" ends at its quote.
   const valueStart = index + 1;
-  let valueEnd = valueStart;
-
-  while (valueEnd < text.length) {
-    if (text[valueEnd] === quote) {
-      break;
-    }
-
-    valueEnd += text[valueEnd] === "\\" ? 2 : 1;
-  }
-
-  const closed = valueEnd < text.length;
+  const close = text.indexOf(quote, valueStart);
+  const closed = close !== -1;
+  const valueEnd = closed ? close : text.length;
 
   return {
     ...base,
@@ -949,13 +942,19 @@ function htmlContext(text, offset) {
 function textContext(text, offset) {
   const match = text.slice(0, offset).match(/(?<word>[A-Za-z][\w-]*)$/u);
   const prefix = match?.groups.word ?? "";
+  const start = offset - prefix.length;
+
+  // Markup does not belong in comments, styles, scripts or expressions.
+  if (insideInterpolation(text, 0, offset) || skippedRanges(text)(start)) {
+    return null;
+  }
 
   return {
     attributes: [],
     end: offset,
     kind: "text",
     prefix,
-    start: offset - prefix.length,
+    start,
     tagName: null,
   };
 }
@@ -1046,7 +1045,7 @@ function analyzeTypeScript(text, offset) {
       range.start,
     );
 
-    return range.quote === "`"
+    return !context || range.quote === "`"
       ? context
       : { ...context, templateQuote: range.quote };
   }

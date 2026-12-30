@@ -308,11 +308,7 @@ function readPropertyKey(text, cursor, limit) {
       return null;
     }
 
-    try {
-      return { end: end + 1, name: JSON.parse(text.slice(index, end + 1)) };
-    } catch {
-      return null;
-    }
+    return { end: end + 1, name: text.slice(index + 1, end) };
   }
 
   if (!/[A-Za-z_$]/u.test(text[index])) {

@@ -356,21 +356,34 @@ function dataApiFixes(html, tag, attribute) {
   }
 
   const moves = CONTENT_ATTRIBUTES[attribute.value] ?? {};
+  const present = new Set(tag.attributes.map((item) => item.name));
   const edits = [];
   const added = new Map();
 
   for (const other of tag.attributes) {
-    const target = moves[other.name];
+    // `[attr.data-bs-title]` sets the same attribute as `data-bs-title`.
+    const source = other.name.replace(/^attr\./u, "");
+    const target = moves[source];
+    const bound = other.rawName === `[${other.name}]`;
 
-    if (!target || !isStaticAttribute(other) || added.has(target)) {
+    if (!target || (!bound && !isStaticAttribute(other)) || !other.value) {
       continue;
     }
 
-    if (other.value === null || other.value === "") {
+    if (present.has(target) || added.has(target)) {
+      // The input is already set, so only drop leftover Bootstrap 5 data.
+      if (source !== "title") {
+        edits.push({
+          end: other.end,
+          start: removalStart(html, other),
+          text: "",
+        });
+      }
+
       continue;
     }
 
-    added.set(target, attributeText(target, other));
+    added.set(target, attributeText(bound ? `[${target}]` : target, other));
     edits.push({ end: other.end, start: removalStart(html, other), text: "" });
   }
 
@@ -378,13 +391,13 @@ function dataApiFixes(html, tag, attribute) {
   added.delete(directive);
 
   const replacement = [
-    value ?? directive,
+    ...(present.has(directive) ? [] : [value ?? directive]),
     ...[...added.keys()].sort().map((key) => added.get(key)),
   ].join(" ");
 
   edits.push({
     end: attribute.end,
-    start: attribute.nameStart,
+    start: replacement ? attribute.nameStart : removalStart(html, attribute),
     text: replacement,
   });
   edits.sort((left, right) => left.start - right.start);

@@ -36,8 +36,8 @@
     "compile": "esbuild src/extension.js --bundle --outfile=out/extension.js --external:vscode --format=cjs --platform=node --main-fields=module,main --target=node22 --sourcemap",
     "lint": "npm run prettier && npm run lint-css && npm run lint-js",
     "lint:fix": "npm run prettier && npm run lint-css:fix && npm run lint-js:fix",
-    "lint-css": "npx stylelint@18.0.0 src/*.css --allow-empty-input --formatter verbose",
-    "lint-css:fix": "npx stylelint@18.0.0 **/*.css --allow-empty-input --fix --formatter verbose",
+    "lint-css": "npx stylelint@18.3.0 src/*.css --allow-empty-input --formatter verbose",
+    "lint-css:fix": "npx stylelint@18.3.0 **/*.css --allow-empty-input --fix --formatter verbose",
     "lint-js": "eslint .",
     "lint-js:fix": "eslint . --fix",
     "package": "npm run vscode:prepublish && vsce package",
@@ -51,19 +51,19 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/vscode": "1.134.0",
-    "@vscode/test-electron": "3.1.0",
+    "@vscode/test-electron": "4.0.0",
     "@vscode/vsce": "4.1.1",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
-    "globals": "17.15.0",
+    "globals": "17.15.1",
     "prettier": "3.10.3"
   },
   "engines": {
     "vscode": "^1.134.0"
   },
   "volta": {
-    "node": "24.22.3"
+    "node": "24.24.0"
   },
   "icon": "icon.png",
   "extensionKind": [

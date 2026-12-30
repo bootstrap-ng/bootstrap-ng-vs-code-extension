@@ -5,6 +5,7 @@ const { classes, documentationForClass } = require("./classes");
 const { analyze } = require("./context");
 const { translate } = require("./l10n");
 const { documentationFor } = require("./markdown");
+const { isResponsive, prefixedPlacements } = require("./placements");
 const { exportsOn, isReference, variableName } = require("./references");
 const { templateSnippets } = require("./snippets");
 
@@ -350,7 +351,25 @@ function classCompletions(context) {
   return items;
 }
 
-function valueCompletions(context) {
+/*
+ * The part of a responsive placement under the cursor, such as "md:end" in
+ * "top md:end". Parts after the first need a breakpoint.
+ */
+function placementPart(context, text) {
+  const cursor = context.start + context.prefix.length;
+  const typed = context.prefix.match(/\S*$/u)[0];
+  const rest = text.slice(cursor, context.end).match(/^\S*/u)[0];
+  const start = cursor - typed.length;
+
+  return {
+    end: cursor + rest.length,
+    prefixed:
+      typed.includes(":") || text.slice(context.start, start).trim() !== "",
+    start,
+  };
+}
+
+function valueCompletions(context, text) {
   if (context.expression) {
     return [];
   }
@@ -364,6 +383,7 @@ function valueCompletions(context) {
     context.attributes ?? [],
   );
   const values = new Map();
+  let range = context;
 
   for (const directive of directives) {
     for (const input of directive.inputs) {
@@ -371,14 +391,21 @@ function valueCompletions(context) {
         continue;
       }
 
-      for (const value of input.values) {
+      let options = input.values;
+
+      if (isResponsive(input) && !context.insertQuote) {
+        range = placementPart(context, text);
+        options = range.prefixed ? prefixedPlacements(input) : options;
+      }
+
+      for (const value of options) {
         values.set(value, input);
       }
     }
   }
 
   return [...values.entries()].map(([value, input]) =>
-    located(context, {
+    located(range, {
       detail: input.type,
       documentation: input.description,
       filterText: value,
@@ -554,14 +581,14 @@ function complete(text, offset, languageId) {
     return [];
   }
 
-  const items = contextCompletions(context, languageId);
+  const items = contextCompletions(context, text, languageId);
 
   return context.templateQuote
     ? items.map((item) => fitTemplateString(item, context.templateQuote))
     : items;
 }
 
-function contextCompletions(context, languageId) {
+function contextCompletions(context, text, languageId) {
   if (context.kind === "import") {
     return importCompletions(context);
   }
@@ -571,7 +598,7 @@ function contextCompletions(context, languageId) {
   }
 
   if (context.kind === "attribute-value") {
-    return valueCompletions(context);
+    return valueCompletions(context, text);
   }
 
   if (context.kind === "attribute-name") {

@@ -522,6 +522,46 @@
           "name": "animation",
           "type": "boolean",
           "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "'alert'",
+          "description": "ARIA role of the alert, or null for no role.",
+          "model": false,
+          "name": "role",
+          "type": "'alert' | 'status' | 'note' | null",
+          "values": [
+            "alert",
+            "status",
+            "note"
+          ]
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Name of an icon to show before the message.",
+          "model": false,
+          "name": "icon",
+          "type": "string | null",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Library of the icon. Defaults to the icon registry's default library.",
+          "model": false,
+          "name": "iconLibrary",
+          "type": "string | null",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Accessible name of the icon. Without it the icon is decorative and hidden from screen readers.",
+          "model": false,
+          "name": "iconLabel",
+          "type": "string | null",
+          "values": []
         }
       ],
       "kind": "directive",
@@ -836,11 +876,26 @@
           "name": "styled",
           "type": "boolean",
           "values": []
+        },
+        {
+          "boolean": true,
+          "defaultValue": "null",
+          "description": "true or false makes a toggle button that changes on click. Supports [(pressed)].",
+          "model": true,
+          "name": "pressed",
+          "type": "boolean | null",
+          "values": []
         }
       ],
       "kind": "directive",
       "name": "BsButton",
-      "outputs": [],
+      "outputs": [
+        {
+          "description": "Emits the new state when the button is clicked.",
+          "name": "pressedChange",
+          "type": "boolean | null"
+        }
+      ],
       "selector": "button[bsButton], a[bsButton], input[bsButton]",
       "summary": "Bootstrap button styles for <button>, <a> and <input> elements.",
       "tags": [
@@ -1359,6 +1414,15 @@
           "name": "aria-label",
           "type": "string",
           "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Milliseconds this slide stays while playing. Defaults to the interval of the carousel.",
+          "model": false,
+          "name": "interval",
+          "type": "number | null",
+          "values": []
         }
       ],
       "kind": "directive",
@@ -1689,6 +1753,24 @@
         },
         {
           "boolean": false,
+          "defaultValue": "“Added Design”",
+          "description": "Text announced to screen readers when chips are added. Return '' to stay silent.",
+          "model": false,
+          "name": "addedText",
+          "type": "(chips: string[]) => string",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "“Removed Design”",
+          "description": "Text announced to screen readers when chips are removed. Return '' to stay silent.",
+          "model": false,
+          "name": "removedText",
+          "type": "(chips: string[]) => string",
+          "values": []
+        },
+        {
+          "boolean": false,
           "defaultValue": "null",
           "description": "Accessible name of the input, when it has no visible label.",
           "model": false,
@@ -1795,6 +1877,24 @@
           "model": false,
           "name": "id",
           "type": "string",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Element or CSS selector that groups collapses: opening one closes the others with the same parent. A selector finds the closest ancestor first.",
+          "model": false,
+          "name": "parent",
+          "type": "HTMLElement | string | null",
+          "values": []
+        },
+        {
+          "boolean": true,
+          "defaultValue": "false",
+          "description": "Opens the content and scrolls to it when the URL fragment is its id.",
+          "model": false,
+          "name": "hash",
+          "type": "boolean",
           "values": []
         }
       ],
@@ -1911,6 +2011,15 @@
             "md",
             "lg"
           ]
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Maximum number of values with multiple.",
+          "model": false,
+          "name": "maxItems",
+          "type": "number | null",
+          "values": []
         },
         {
           "boolean": false,
@@ -2109,6 +2218,24 @@
         },
         {
           "boolean": false,
+          "defaultValue": "“Added French”",
+          "description": "Text announced to screen readers when values are added. Return '' to stay silent.",
+          "model": false,
+          "name": "addedText",
+          "type": "(labels: string[]) => string",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "“Removed French”",
+          "description": "Text announced to screen readers when values are removed. Return '' to stay silent.",
+          "model": false,
+          "name": "removedText",
+          "type": "(labels: string[]) => string",
+          "values": []
+        },
+        {
+          "boolean": false,
           "defaultValue": "null",
           "description": "Id of the text field, for a <label for>. Generated when not set.",
           "model": false,
@@ -2187,7 +2314,7 @@
           "description": "Where the menu opens.",
           "model": false,
           "name": "placement",
-          "type": "BsPlacement",
+          "type": "BsResponsivePlacement",
           "values": [
             "top",
             "top-start",
@@ -2207,6 +2334,26 @@
             "end",
             "end-start",
             "end-end"
+          ]
+        },
+        {
+          "boolean": false,
+          "defaultValue": "2",
+          "description": "Distance from the field, as on bsMenu.",
+          "model": false,
+          "name": "offset",
+          "type": "number | [skidding, distance] | function",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "'clippingParents'",
+          "description": "What the menu has to stay inside of.",
+          "model": false,
+          "name": "boundary",
+          "type": "'clippingParents' | HTMLElement",
+          "values": [
+            "clippingParents"
           ]
         }
       ],
@@ -2550,7 +2697,7 @@
           "description": "Where the calendar opens.",
           "model": false,
           "name": "placement",
-          "type": "BsPlacement",
+          "type": "BsResponsivePlacement",
           "values": [
             "top",
             "top-start",
@@ -2571,6 +2718,15 @@
             "end-start",
             "end-end"
           ]
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Element to open the calendar next to, instead of the input or button.",
+          "model": false,
+          "name": "positionElement",
+          "type": "HTMLElement | null",
+          "values": []
         },
         {
           "boolean": false,
@@ -2760,6 +2916,15 @@
           "name": "animation",
           "type": "boolean",
           "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Asked before the dialog closes through Escape, the backdrop, a close button, hide() or toggle(). Return false, or a promise of it, to keep it open. Setting open closes it without asking.",
+          "model": false,
+          "name": "beforeClose",
+          "type": "(() => boolean | Promise<boolean>) | null",
+          "values": []
         }
       ],
       "kind": "directive",
@@ -2783,6 +2948,11 @@
         {
           "description": "Emits when the user dismisses the dialog.",
           "name": "dismissed",
+          "type": "'escape' | 'backdrop'"
+        },
+        {
+          "description": "Emits when the user tries to dismiss a modal dialog that stays open because of backdrop=\"static\" or [keyboard]=\"false\".",
+          "name": "closePrevented",
           "type": "'escape' | 'backdrop'"
         }
       ],
@@ -2930,6 +3100,15 @@
         },
         {
           "boolean": false,
+          "defaultValue": "null",
+          "description": "Asked before the drawer closes through Escape, the backdrop, a close button, hide() or toggle(). Return false, or a promise of it, to keep it open. Setting open closes it without asking.",
+          "model": false,
+          "name": "beforeClose",
+          "type": "(() => boolean | Promise<boolean>) | null",
+          "values": []
+        },
+        {
+          "boolean": false,
           "defaultValue": "generated",
           "description": "Element id, used by toggles for aria-controls.",
           "model": false,
@@ -2959,6 +3138,11 @@
         {
           "description": "Emits when the user dismisses the drawer.",
           "name": "dismissed",
+          "type": "'escape' | 'backdrop'"
+        },
+        {
+          "description": "Emits when the user tries to dismiss a modal drawer that stays open because of backdrop=\"static\" or [keyboard]=\"false\".",
+          "name": "closePrevented",
           "type": "'escape' | 'backdrop'"
         }
       ],
@@ -3309,6 +3493,24 @@
           "model": false,
           "name": "rejectionText",
           "type": "(rejection: BsFileRejection) => string",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "“Added a.txt.”",
+          "description": "Text announced to screen readers when files are added. Return '' to stay silent.",
+          "model": false,
+          "name": "addedText",
+          "type": "(names: string[]) => string",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "“Removed a.txt.”",
+          "description": "Text announced to screen readers when a file is removed. Return '' to stay silent.",
+          "model": false,
+          "name": "removedText",
+          "type": "(name: string) => string",
           "values": []
         },
         {
@@ -3927,7 +4129,7 @@
           "description": "Where the menu appears next to its toggle.",
           "model": false,
           "name": "placement",
-          "type": "BsPlacement",
+          "type": "BsResponsivePlacement",
           "values": [
             "top",
             "top-start",
@@ -3976,11 +4178,46 @@
         {
           "boolean": false,
           "defaultValue": "2",
-          "description": "Distance from the toggle in pixels, or [skidding, distance] to also move it along the toggle. Takes '16,12' as an attribute.",
+          "description": "Distance from the toggle in pixels, or [skidding, distance] to also move it along the toggle, or a function that returns either. Takes '16,12' as an attribute.",
           "model": false,
           "name": "offset",
-          "type": "number | [skidding, distance]",
+          "type": "number | [skidding, distance] | function",
           "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "'clippingParents'",
+          "description": "What the menu and its submenus have to stay inside of.",
+          "model": false,
+          "name": "boundary",
+          "type": "'clippingParents' | HTMLElement",
+          "values": [
+            "clippingParents"
+          ]
+        },
+        {
+          "boolean": false,
+          "defaultValue": "'toggle'",
+          "description": "What the menu is placed next to: its toggle, the toggle's parent, an element, or an object with getBoundingClientRect().",
+          "model": false,
+          "name": "reference",
+          "type": "'toggle' | 'parent' | HTMLElement | BsVirtualElement",
+          "values": [
+            "toggle",
+            "parent"
+          ]
+        },
+        {
+          "boolean": false,
+          "defaultValue": "'dynamic'",
+          "description": "'static' leaves the position to CSS.",
+          "model": false,
+          "name": "display",
+          "type": "'dynamic' | 'static'",
+          "values": [
+            "dynamic",
+            "static"
+          ]
         },
         {
           "boolean": true,
@@ -4231,6 +4468,43 @@
         },
         {
           "boolean": false,
+          "defaultValue": "null",
+          "description": "Template of the icon of the toggle, instead of three dots.",
+          "model": false,
+          "name": "moreIcon",
+          "type": "TemplateRef | null",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "'bottom-end'",
+          "description": "Where the menu opens.",
+          "model": false,
+          "name": "menuPlacement",
+          "type": "BsResponsivePlacement",
+          "values": [
+            "top",
+            "top-start",
+            "top-end",
+            "bottom",
+            "bottom-start",
+            "bottom-end",
+            "left",
+            "left-start",
+            "left-end",
+            "right",
+            "right-start",
+            "right-end",
+            "start",
+            "start-start",
+            "start-end",
+            "end",
+            "end-start",
+            "end-end"
+          ]
+        },
+        {
+          "boolean": false,
           "defaultValue": "'absolute'",
           "description": "CSS position of the menu. Use 'fixed' when an ancestor with overflow: hidden clips it.",
           "model": false,
@@ -4323,6 +4597,15 @@
             "sm",
             "lg"
           ]
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "Changes pasted text before characters that type does not accept are dropped, for example to take the code out of a message.",
+          "model": false,
+          "name": "pasteTransformer",
+          "type": "((text: string) => string) | null",
+          "values": []
         }
       ],
       "kind": "directive",
@@ -4601,7 +4884,7 @@
           "description": "Where the tip appears. start and end follow the text direction. Flips when there is no room.",
           "model": false,
           "name": "placement",
-          "type": "BsPlacement",
+          "type": "BsResponsivePlacement",
           "values": [
             "top",
             "top-start",
@@ -4635,10 +4918,66 @@
         {
           "boolean": false,
           "defaultValue": "0",
-          "description": "Milliseconds before showing and hiding.",
+          "description": "Milliseconds before showing and hiding, or one for each.",
           "model": false,
           "name": "delay",
-          "type": "number",
+          "type": "number | { show, hide }",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "8",
+          "description": "Distance from the trigger in pixels, [skidding, distance] to also move it along the trigger, or a function that gets { placement, reference, floating } and returns either. Takes '0,8' as an attribute.",
+          "model": false,
+          "name": "offset",
+          "type": "number | [skidding, distance] | function | null",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "['top', 'right', 'bottom', 'left']",
+          "description": "Placements to try, in order, when there is no room.",
+          "model": false,
+          "name": "fallbackPlacements",
+          "type": "BsPlacement[]",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "'clippingParents'",
+          "description": "What the tip has to stay inside of.",
+          "model": false,
+          "name": "boundary",
+          "type": "'clippingParents' | HTMLElement",
+          "values": [
+            "clippingParents"
+          ]
+        },
+        {
+          "boolean": true,
+          "defaultValue": "false",
+          "description": "Where the tip is attached: true or 'body', a CSS selector or an element. false is the open dialog around the trigger, or the body.",
+          "model": false,
+          "name": "container",
+          "type": "boolean | string | HTMLElement",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "''",
+          "description": "Classes added to the tip.",
+          "model": false,
+          "name": "customClass",
+          "type": "string",
+          "values": []
+        },
+        {
+          "boolean": true,
+          "defaultValue": "false",
+          "description": "Keeps the tip hidden.",
+          "model": false,
+          "name": "disabled",
+          "type": "boolean",
           "values": []
         },
         {
@@ -5104,6 +5443,19 @@
       ]
     },
     {
+      "attributes": [],
+      "docUrl": "https://bootstrap-ng.com/getting-started/services/",
+      "entry": "util",
+      "exportAs": null,
+      "inputs": [],
+      "kind": "type",
+      "name": "BsResponsivePlacement",
+      "outputs": [],
+      "selector": null,
+      "summary": "A BsPlacement, or several separated by spaces with breakpoint prefixes, such as 'top md:end lg:bottom'.",
+      "tags": []
+    },
+    {
       "attributes": [
         "bsScrollspy"
       ],
@@ -5136,6 +5488,24 @@
           "model": false,
           "name": "smoothScroll",
           "type": "boolean",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "null",
+          "description": "rootMargin of the IntersectionObserver that finds the active section. Replaces topMargin.",
+          "model": false,
+          "name": "rootMargin",
+          "type": "string | null",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "0",
+          "description": "threshold of that observer: how much of a section, from 0 to 1, has to be in view to become active. Several can be a list or, as an attribute, \"0,0.5\".",
+          "model": false,
+          "name": "threshold",
+          "type": "number | number[] | string",
           "values": []
         }
       ],
@@ -5390,7 +5760,13 @@
       ],
       "kind": "directive",
       "name": "BsStrength",
-      "outputs": [],
+      "outputs": [
+        {
+          "description": "Emits the level when it changes, or null when the password is emptied. Doesn't emit for the initial password.",
+          "name": "strengthChange",
+          "type": "BsStrengthLevel | null"
+        }
+      ],
       "selector": "div[bsStrength]",
       "summary": "Feedback on password strength, with a segmented meter or a bar that updates as people type.",
       "tags": [
@@ -6237,6 +6613,15 @@
           "name": "bsTabPane",
           "type": "string",
           "values": []
+        },
+        {
+          "boolean": true,
+          "defaultValue": "false",
+          "description": "Shows the pane and scrolls to it when the URL fragment is its id.",
+          "model": false,
+          "name": "hash",
+          "type": "boolean",
+          "values": []
         }
       ],
       "kind": "directive",
@@ -6488,7 +6873,7 @@
           "description": "Where the tip appears. start and end follow the text direction. Flips when there is no room.",
           "model": false,
           "name": "placement",
-          "type": "BsPlacement",
+          "type": "BsResponsivePlacement",
           "values": [
             "top",
             "top-start",
@@ -6522,10 +6907,66 @@
         {
           "boolean": false,
           "defaultValue": "0",
-          "description": "Milliseconds before showing and hiding.",
+          "description": "Milliseconds before showing and hiding, or one for each.",
           "model": false,
           "name": "delay",
-          "type": "number",
+          "type": "number | { show, hide }",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "6",
+          "description": "Distance from the trigger in pixels, [skidding, distance] to also move it along the trigger, or a function that gets { placement, reference, floating } and returns either. Takes '0,8' as an attribute.",
+          "model": false,
+          "name": "offset",
+          "type": "number | [skidding, distance] | function | null",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "['top', 'right', 'bottom', 'left']",
+          "description": "Placements to try, in order, when there is no room.",
+          "model": false,
+          "name": "fallbackPlacements",
+          "type": "BsPlacement[]",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "'clippingParents'",
+          "description": "What the tip has to stay inside of.",
+          "model": false,
+          "name": "boundary",
+          "type": "'clippingParents' | HTMLElement",
+          "values": [
+            "clippingParents"
+          ]
+        },
+        {
+          "boolean": true,
+          "defaultValue": "false",
+          "description": "Where the tip is attached: true or 'body', a CSS selector or an element. false is the open dialog around the trigger, or the body.",
+          "model": false,
+          "name": "container",
+          "type": "boolean | string | HTMLElement",
+          "values": []
+        },
+        {
+          "boolean": false,
+          "defaultValue": "''",
+          "description": "Classes added to the tip.",
+          "model": false,
+          "name": "customClass",
+          "type": "string",
+          "values": []
+        },
+        {
+          "boolean": true,
+          "defaultValue": "false",
+          "description": "Keeps the tip hidden.",
+          "model": false,
+          "name": "disabled",
+          "type": "boolean",
           "values": []
         },
         {
@@ -6624,7 +7065,7 @@
           "description": "Where the list opens relative to the input.",
           "model": false,
           "name": "placement",
-          "type": "BsPlacement",
+          "type": "BsResponsivePlacement",
           "values": [
             "top",
             "top-start",
@@ -6831,7 +7272,7 @@
       "name": "provideBsAlertConfig",
       "outputs": [],
       "selector": null,
-      "summary": "Sets defaults for dismissible, closeLabel, animation.",
+      "summary": "Sets defaults for dismissible, closeLabel, animation, role.",
       "tags": []
     },
     {
@@ -6883,7 +7324,7 @@
       "name": "provideBsChipInputConfig",
       "outputs": [],
       "selector": null,
-      "summary": "Sets defaults for separator, allowDuplicates, createOnBlur, dismissible, removeLabel.",
+      "summary": "Sets defaults for separator, allowDuplicates, createOnBlur, dismissible, removeLabel, addedText, removedText.",
       "tags": []
     },
     {
@@ -6909,7 +7350,7 @@
       "name": "provideBsComboboxConfig",
       "outputs": [],
       "selector": null,
-      "summary": "Sets defaults for size, countText, removeLabel, selectedChipText.",
+      "summary": "Sets defaults for size, countText, removeLabel, selectedChipText, addedText, removedText.",
       "tags": []
     },
     {
@@ -6961,7 +7402,7 @@
       "name": "provideBsFileDropzoneConfig",
       "outputs": [],
       "selector": null,
-      "summary": "Sets defaults for maxFileSize, fileList, thumbnails, size, removeLabel, fileListLabel, formatSize, rejectionText.",
+      "summary": "Sets defaults for maxFileSize, fileList, thumbnails, size, removeLabel, fileListLabel, formatSize, rejectionText, addedText, removedText.",
       "tags": []
     },
     {
@@ -7000,7 +7441,7 @@
       "name": "provideBsMenuConfig",
       "outputs": [],
       "selector": null,
-      "summary": "Sets defaults for placement, strategy, autoClose, offset, container, submenuTrigger, submenuDelay, and hover on bsSubmenu.",
+      "summary": "Sets defaults for placement, strategy, autoClose, offset, boundary, display, container, submenuTrigger, submenuDelay, and hover on bsSubmenu.",
       "tags": []
     },
     {
@@ -7013,7 +7454,7 @@
       "name": "provideBsNavOverflowConfig",
       "outputs": [],
       "selector": null,
-      "summary": "Sets defaults for moreText, moreLabel, iconPlacement, menuStrategy.",
+      "summary": "Sets defaults for moreText, moreLabel, iconPlacement, menuPlacement, menuStrategy.",
       "tags": []
     },
     {
@@ -7039,7 +7480,7 @@
       "name": "provideBsPopoverConfig",
       "outputs": [],
       "selector": null,
-      "summary": "Sets defaults for placement, trigger, delay, animation.",
+      "summary": "Sets defaults for placement, trigger, delay, animation, offset, fallbackPlacements, boundary, container, customClass.",
       "tags": []
     },
     {
@@ -7156,7 +7597,7 @@
       "name": "provideBsTooltipConfig",
       "outputs": [],
       "selector": null,
-      "summary": "Sets defaults for placement, trigger, delay, animation.",
+      "summary": "Sets defaults for placement, trigger, delay, animation, offset, fallbackPlacements, boundary, container, customClass.",
       "tags": []
     },
     {

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Directive data updated for bootstrap-ng `6.0.0-alpha.20`. The bundled catalog was from `6.0.0-alpha.15`.
+  - Alert: `role`, `icon`, `iconLibrary` and `iconLabel`.
+  - Button: `[(pressed)]`.
+  - Carousel item, collapse and tab pane: `interval` on `bsCarouselItem`, `parent` and `hash` on `bsCollapse`, and `hash` on `bsTabPane`.
+  - Chips, combobox and file dropzone: `addedText` and `removedText`, `maxItems` on `bsCombobox`, and `offset` and `boundary` on `bsComboboxMenu`.
+  - Datepicker, OTP input, password strength and scrollspy: `positionElement`, `pasteTransformer`, `(strengthChange)`, and `rootMargin` and `threshold`.
+  - Dialog and drawer: `beforeClose` and `(closePrevented)`.
+  - Menu and nav overflow: `boundary`, `display` and `reference` on `bsMenu`, and `menuPlacement` and `moreIcon` on `bsNavOverflow`.
+  - Tooltip and popover: `boundary`, `container`, `customClass`, `disabled`, `fallbackPlacements` and `offset`.
+  - Config provider hovers list the new options.
+- Support placements that change at breakpoints, such as `placement="top md:end"`, on tooltips, popovers, menus, comboboxes, datepickers and typeahead inputs, and `menuPlacement` on `bsNavOverflow`. Each part is completed and checked on its own, so `top md:edn` has a quick fix to `md:end`.
+- The `package.json` version warning now flags any `bootstrap-ng` older than `6.0.0-alpha.20`, and the quick fix updates to it.
 - Fix false missing-import warnings, and duplicate import quick fixes, when a component imports a shared constant such as `SHARED_IMPORTS`, or one of the project's own NgModules such as `SharedModule`. Either can already provide the directive.
 - Fix the import quick fix editing a commented-out `bootstrap-ng` import, or one shown in a template literal, instead of adding a real import.
 - Fix the import quick fix splitting a comment from the last import, and leaving a blank line in files with Windows line endings.

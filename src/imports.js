@@ -2,11 +2,15 @@
 
 const { index } = require("./catalog");
 const {
+  closingBacktick,
+  closingQuote,
   componentTemplateRanges,
   componentsIn,
   findProperty,
   inlineTemplate,
   matchingBracket,
+  skipCode,
+  skipComment,
   templateRange,
 } = require("./angular-component");
 const { parseTags } = require("./context");
@@ -20,18 +24,45 @@ const NAMED_IMPORT =
 const PROJECT_PATH =
   /^(?:\.|[~#]|@\/|@?(?:app|core|libs?|shared|src)(?:\/|$))/u;
 
+// Spaces of the same length, keeping line breaks, so offsets do not move.
+function blanked(text) {
+  return text.replace(/[^\r\n]/gu, (char) => " ".repeat(char.length));
+}
+
 /*
- * Blanks comments and template literals, keeping every offset, so an import
+ * Blanks comments, regexes and template literals, keeping every offset, so an import
  * that is commented out or shown in a code sample is not read as a real one.
  */
 function withoutInertCode(tsText) {
-  return tsText.replace(
-    /'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\[\s\S]|[^\\`])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/gu,
-    (found) =>
-      found[0] === "'" || found[0] === '"'
-        ? found
-        : found.replace(/[^\r\n]/gu, " "),
-  );
+  const opener = /['"`/]/gu;
+  let code = "";
+  let copied = 0;
+
+  for (let match = opener.exec(tsText); match; match = opener.exec(tsText)) {
+    const start = match.index;
+    const [char] = match;
+
+    // A template literal still being typed must not blank the rest of the file.
+    if (char === "`" && closingBacktick(tsText, start + 1) === -1) {
+      continue;
+    }
+
+    const comment = skipComment(tsText, start);
+    const end = comment === start ? skipCode(tsText, start) : comment;
+
+    if (end === start) {
+      continue;
+    }
+
+    if (char === "`" || char === "/") {
+      code += tsText.slice(copied, start) + blanked(tsText.slice(start, end));
+      copied = end;
+    }
+
+    opener.lastIndex = end;
+  }
+
+  return code + tsText.slice(copied);
 }
 
 // Comments in an import list or imports array would otherwise hide the next name.
@@ -39,20 +70,24 @@ function withoutComments(body) {
   return body.replace(/\/\*[\s\S]*?\*\//gu, " ").replace(/\/\/[^\n]*/gu, " ");
 }
 
-function specifiers(body) {
+function parsedSpecifiers(body) {
   return withoutComments(body)
     .split(",")
-    .map((part) =>
-      part
-        .trim()
-        .replace(/^type\s+/u, "")
-        .split(/\s+/u),
-    )
-    .filter(([name]) => name && /^[A-Za-z_$]/u.test(name));
-}
+    .map((part) => {
+      const trimmed = part.trim();
+      const typeOnly = /^type\s+(?!as\b)[A-Za-z_$]/u.test(trimmed);
+      const tokens = (
+        typeOnly ? trimmed.replace(/^type\s+/u, "") : trimmed
+      ).split(/\s+/u);
 
-function identifiers(body) {
-  return specifiers(body).map(([name]) => name);
+      return {
+        keyword: tokens[1],
+        local: tokens[2],
+        name: tokens[0],
+        typeOnly,
+      };
+    })
+    .filter((item) => item.name && /^[A-Za-z_$]/u.test(item.name));
 }
 
 /*
@@ -154,18 +189,26 @@ function templateClassNames(tsText) {
  * or string does not, and an import's mapping is never replaced.
  */
 function importedNames(tsText) {
+  const code = withoutInertCode(tsText);
   const names = new Map();
   const pattern = new RegExp(`${NAMED_IMPORT}['"][^'"\\n]+['"]`, "gu");
   const declaration =
     /^[ \t]*(?:export[ \t]+)?(?:default[ \t]+)?(?:abstract[ \t]+)?class[ \t]+(?<name>[A-Za-z_$][\w$]*)/gmu;
 
-  for (const match of withoutInertCode(tsText).matchAll(pattern)) {
-    for (const [name, keyword, local] of specifiers(match.groups.body)) {
-      names.set(name, keyword === "as" && local ? local : name);
+  for (const match of code.matchAll(pattern)) {
+    for (const item of parsedSpecifiers(match.groups.body)) {
+      if (item.typeOnly) {
+        continue;
+      }
+
+      names.set(
+        item.name,
+        item.keyword === "as" && item.local ? item.local : item.name,
+      );
     }
   }
 
-  for (const match of tsText.matchAll(declaration)) {
+  for (const match of code.matchAll(declaration)) {
     if (!names.has(match.groups.name)) {
       names.set(match.groups.name, match.groups.name);
     }
@@ -174,31 +217,54 @@ function importedNames(tsText) {
   return names;
 }
 
-function referencesTemplate(source, fileName) {
-  for (const match of source.matchAll(
-    /templateUrl['"]?\s*:\s*['"`](?<url>[^'"`]+)['"`]/gu,
-  )) {
-    const { url } = match.groups;
-    const boundary = url.length - fileName.length - 1;
+function templateUrlOf(tsText, component) {
+  const open = findProperty(
+    tsText,
+    component.open,
+    component.close,
+    "templateUrl",
+    null,
+  );
 
-    if (
-      url.endsWith(fileName) &&
-      (boundary < 0 || url[boundary] === "/" || url[boundary] === "\\")
-    ) {
-      return true;
-    }
+  if (open === -1) {
+    return null;
   }
 
-  return false;
+  const quote = tsText[open];
+  let close = -1;
+
+  if (quote === "'" || quote === '"') {
+    close = closingQuote(tsText, open + 1, quote);
+  } else if (quote === "`") {
+    close = closingBacktick(tsText, open + 1);
+  }
+
+  if (close === -1 || close > component.close) {
+    return null;
+  }
+
+  return tsText.slice(open + 1, close);
+}
+
+function referencesTemplate(tsText, component, fileName) {
+  const url = templateUrlOf(tsText, component);
+
+  if (!url) {
+    return false;
+  }
+
+  const boundary = url.length - fileName.length - 1;
+
+  return (
+    url.endsWith(fileName) &&
+    (boundary < 0 || url[boundary] === "/" || url[boundary] === "\\")
+  );
 }
 
 function targetForLeftover(tsText, components, templateFile) {
   if (templateFile) {
     const found = components.findIndex((component) =>
-      referencesTemplate(
-        tsText.slice(component.open, component.close + 1),
-        templateFile,
-      ),
+      referencesTemplate(tsText, component, templateFile),
     );
 
     if (found !== -1) {
@@ -211,6 +277,19 @@ function targetForLeftover(tsText, components, templateFile) {
 
 function assignNames(tsText, classNames, templateFile) {
   const components = componentsIn(tsText);
+
+  if (templateFile) {
+    const target = targetForLeftover(tsText, components, templateFile);
+
+    if (target === -1 || declaredInNgModule(tsText, components[target])) {
+      return [];
+    }
+
+    return classNames.length > 0
+      ? [{ component: components[target], names: [...classNames] }]
+      : [];
+  }
+
   const assigned = components.map(() => []);
   const claimed = new Set();
 
@@ -233,7 +312,7 @@ function assignNames(tsText, classNames, templateFile) {
     }
   }
 
-  const target = targetForLeftover(tsText, components, templateFile);
+  const target = targetForLeftover(tsText, components, null);
 
   if (target !== -1) {
     for (const name of classNames) {
@@ -259,9 +338,15 @@ function assignNames(tsText, classNames, templateFile) {
  * `imports` property is a compile error, so the import fixes leave it alone.
  */
 function declaredInNgModule(tsText, component) {
-  return /\bstandalone\s*:\s*false\b/u.test(
-    tsText.slice(component.open, component.close + 1),
+  const start = findProperty(
+    tsText,
+    component.open,
+    component.close,
+    "standalone",
+    null,
   );
+
+  return start !== -1 && /^false\b/u.test(tsText.slice(start, component.close));
 }
 
 function importsArrayIn(tsText, component) {
@@ -288,19 +373,40 @@ function importsArrayIn(tsText, component) {
 
 /*
  * Adds a comma after the last entry of a list body when it has none, keeping
- * any trailing comment and whitespace after it.
+ * any trailing comments and whitespace after it.
  */
 function withTrailingComma(body) {
-  const content = body.slice(0, body.search(/\s*$/u));
-  const lastLine = content.slice(content.lastIndexOf("\n") + 1);
-  const code = lastLine.replace(/\s*(?:\/\/.*|\/\*.*\*\/)$/u, "");
-  const codeEnd = content.length - lastLine.length + code.length;
+  let cursor = 0;
+  let lastCodeEnd = 0;
 
-  if (!content.slice(0, codeEnd).trim() || content[codeEnd - 1] === ",") {
+  while (cursor < body.length) {
+    const commentEnd = skipComment(body, cursor);
+
+    if (commentEnd !== cursor) {
+      cursor = commentEnd;
+      continue;
+    }
+
+    const codeEnd = skipCode(body, cursor);
+
+    if (codeEnd !== cursor) {
+      cursor = codeEnd;
+      lastCodeEnd = codeEnd;
+      continue;
+    }
+
+    if (!/[\t\n\r ]/u.test(body[cursor])) {
+      lastCodeEnd = cursor + 1;
+    }
+
+    cursor += 1;
+  }
+
+  if (lastCodeEnd === 0 || body[lastCodeEnd - 1] === ",") {
     return body;
   }
 
-  return `${body.slice(0, codeEnd)},${body.slice(codeEnd)}`;
+  return `${body.slice(0, lastCodeEnd)},${body.slice(lastCodeEnd)}`;
 }
 
 function insertNames(body, names) {
@@ -322,17 +428,53 @@ function insertNames(body, names) {
   return `${listed.replace(/\s*$/u, "")}\n${block}\n`;
 }
 
+function promoteTypeImports(body, names) {
+  let next = body;
+
+  for (const name of names) {
+    // Comments are blanked in place, so offsets match the source.
+    const code = next.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/gu, blanked);
+    const match = new RegExp(
+      `(?<lead>(?:^|,)\\s*)type\\s+(?=${name}(?![\\w$]))`,
+      "u",
+    ).exec(code);
+
+    if (match) {
+      const start = match.index + match.groups.lead.length;
+      const rest = next.slice(start + "type".length).replace(/^\s+/u, "");
+      next = next.slice(0, start) + rest;
+    }
+  }
+
+  return next;
+}
+
 function braceEdit(tsText, match, names) {
   const start = match.index + match[0].indexOf("{") + 1;
   // The match has its comments blanked, so take the list from the source.
   const body = tsText.slice(start, start + match.groups.body.length);
-  const missing = names.filter((name) => !identifiers(body).includes(name));
+  const items = parsedSpecifiers(body);
+  const values = new Set(
+    items.filter((item) => !item.typeOnly).map((item) => item.name),
+  );
+  const typeOnly = new Set(
+    items.filter((item) => item.typeOnly).map((item) => item.name),
+  );
+  const promote = names.filter(
+    (name) => !values.has(name) && typeOnly.has(name),
+  );
+  const missing = names.filter(
+    (name) => !values.has(name) && !typeOnly.has(name),
+  );
 
-  if (missing.length === 0) {
+  if (promote.length === 0 && missing.length === 0) {
     return null;
   }
 
-  return { end: start + body.length, start, text: insertNames(body, missing) };
+  const promoted = promoteTypeImports(body, promote);
+  const text = missing.length > 0 ? insertNames(promoted, missing) : promoted;
+
+  return { end: start + body.length, start, text };
 }
 
 /*
@@ -357,7 +499,8 @@ function lastImport(tsText) {
 
 function createImport(tsText, names) {
   const { end, semicolon } = lastImport(tsText);
-  const statement = `import { ${names.join(", ")} } from 'bootstrap-ng'${semicolon ? ";" : ""}\n`;
+  const eol = tsText.includes("\r\n") ? "\r\n" : "\n";
+  const statement = `import { ${names.join(", ")} } from 'bootstrap-ng'${semicolon ? ";" : ""}${eol}`;
 
   if (end === 0) {
     return { end: 0, start: 0, text: statement };
@@ -373,7 +516,7 @@ function createImport(tsText, names) {
   return {
     end: start,
     start,
-    text: line?.groups.eol ? statement : `\n${statement}`,
+    text: line?.groups.eol ? statement : `${eol}${statement}`,
   };
 }
 
@@ -437,6 +580,31 @@ function importStatementEdits(tsText, names) {
   }
 
   return edits;
+}
+
+/*
+ * Local names of the type-only imports that the import fix turns into value
+ * imports, so `import { type BsAlert as Alert }` gives BsAlert -> Alert.
+ */
+function promotedNames(tsText, names) {
+  const existing = bootstrapNgImports(tsText);
+  const promoted = new Map();
+
+  for (const name of names) {
+    const match =
+      existing.get(null) ?? existing.get(index.symbol(name)?.entry ?? null);
+    const item = match
+      ? parsedSpecifiers(match.groups.body).find(
+          (specifier) => specifier.typeOnly && specifier.name === name,
+        )
+      : null;
+
+    if (item?.keyword === "as" && item.local) {
+      promoted.set(name, item.local);
+    }
+  }
+
+  return promoted;
 }
 
 function listEdit(array, names) {
@@ -541,11 +709,16 @@ function listsSharedImports(tsText, listed, options) {
       continue;
     }
 
-    for (const [name, keyword, alias] of specifiers(body)) {
-      const local = keyword === "as" && alias ? alias : name;
+    for (const item of parsedSpecifiers(body)) {
+      if (item.typeOnly) {
+        continue;
+      }
+
+      const local =
+        item.keyword === "as" && item.local ? item.local : item.name;
       const shared =
-        (GROUP_NAME.test(name) && !isGroup(name)) ||
-        (name.endsWith("Module") && PROJECT_PATH.test(specifier));
+        (GROUP_NAME.test(item.name) && !isGroup(item.name)) ||
+        (item.name.endsWith("Module") && PROJECT_PATH.test(specifier));
 
       if (shared && listed.has(local)) {
         return true;
@@ -619,6 +792,10 @@ function pendingImports(tsText, classNames, options = {}) {
 
 function buildImportEdits(tsText, classNames, options = {}) {
   const imported = importedNames(tsText);
+  const promoted = promotedNames(
+    tsText,
+    classNames.filter((name) => !imported.has(name)),
+  );
   const needed = new Set();
   const componentEdits = [];
 
@@ -638,7 +815,7 @@ function buildImportEdits(tsText, classNames, options = {}) {
     componentEdits.push(
       componentImportsEdit(
         tsText,
-        names.map((name) => imported.get(name) ?? name),
+        names.map((name) => imported.get(name) ?? promoted.get(name) ?? name),
         target.component,
       ),
     );
@@ -709,7 +886,7 @@ function missingTemplateImports(html, tsText, templateFile, options = {}) {
   }
 
   const component = componentsIn(tsText).find((item) =>
-    referencesTemplate(tsText.slice(item.open, item.close + 1), templateFile),
+    referencesTemplate(tsText, item, templateFile),
   );
 
   if (!component || !isStandalone(tsText, component)) {

@@ -73,6 +73,10 @@ function callOf(text) {
     }
   }
 
+  if (parens !== 0) {
+    return null;
+  }
+
   return {
     args: text.slice(match[0].length, -1).trim(),
     name: match.groups.name.toLowerCase(),
@@ -271,7 +275,7 @@ function mixPercentages(first, second) {
 
   const sum = left + right;
 
-  if (sum <= 0) {
+  if (left < 0 || right < 0 || left > 1 || right > 1 || sum <= 0) {
     return null;
   }
 
@@ -342,7 +346,7 @@ function mixArgument(text, context) {
   const weight = percent === -1 ? undefined : number(parts[percent]);
   const rest = parts.filter((_part, index) => index !== percent);
 
-  if (rest.length !== 1) {
+  if (rest.length !== 1 || weight === null) {
     return null;
   }
 
@@ -393,6 +397,13 @@ function lookup(args, context) {
     : null;
 }
 
+const COLOR_PARSERS = {
+  oklab: parseOklab,
+  oklch: parseOklch,
+  rgb: parseRgb,
+  rgba: parseRgb,
+};
+
 /*
  * Evaluates a CSS color value to [r, g, b, alpha] in sRGB, each 0 to 1 but
  * not yet clipped to gamut. `context.lookup(name, context)` resolves custom
@@ -400,10 +411,10 @@ function lookup(args, context) {
  */
 function evaluate(text, context) {
   const value = text.trim().replace(/,+$/u, "");
-  const named = NAMED[value.toLowerCase()];
+  const lower = value.toLowerCase();
 
-  if (named) {
-    return named;
+  if (Object.hasOwn(NAMED, lower)) {
+    return NAMED[lower];
   }
 
   if (value.startsWith("#")) {
@@ -432,12 +443,9 @@ function evaluate(text, context) {
     return parseColorMix(call.args, context);
   }
 
-  const parse = {
-    oklab: parseOklab,
-    oklch: parseOklch,
-    rgb: parseRgb,
-    rgba: parseRgb,
-  }[call.name];
+  const parse = Object.hasOwn(COLOR_PARSERS, call.name)
+    ? COLOR_PARSERS[call.name]
+    : null;
 
   return parse && !call.args.includes("(") ? parse(call.args) : null;
 }

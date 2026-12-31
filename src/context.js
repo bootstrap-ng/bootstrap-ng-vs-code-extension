@@ -278,7 +278,30 @@ function commentEnd(text, start) {
   return end === -1 ? text.length : end + 3;
 }
 
-function rawElementEnd(text, lower, start) {
+function rawCloseIndex(lower, name, from) {
+  const needle = `</${name}`;
+  let cursor = from;
+
+  while (cursor < lower.length) {
+    const close = lower.indexOf(needle, cursor);
+
+    if (close === -1) {
+      return -1;
+    }
+
+    const after = lower[close + needle.length];
+
+    if (after === undefined || /[\s/>]/u.test(after)) {
+      return close;
+    }
+
+    cursor = close + needle.length;
+  }
+
+  return -1;
+}
+
+function rawElementEnd(text, lower, start, contentStart) {
   const match = /<(?<name>script|style|textarea)(?![\w-])/iuy;
   match.lastIndex = start;
   const found = match.exec(text);
@@ -287,9 +310,10 @@ function rawElementEnd(text, lower, start) {
     return -1;
   }
 
-  const close = lower.indexOf(
-    `</${found.groups.name.toLowerCase()}`,
-    start + found[0].length,
+  const close = rawCloseIndex(
+    lower,
+    found.groups.name.toLowerCase(),
+    contentStart ?? start + found[0].length,
   );
 
   if (close === -1) {
@@ -376,7 +400,7 @@ function expressionAt(text, start) {
 }
 
 // The content of a script, style or textarea element opening at `start`.
-function rawContentAt(text, lower, start) {
+function rawContentAt(text, lower, start, contentStart) {
   RAW_ELEMENT.lastIndex = start;
   const found = RAW_ELEMENT.exec(text);
 
@@ -384,9 +408,10 @@ function rawContentAt(text, lower, start) {
     return null;
   }
 
-  const close = lower.indexOf(
-    `</${found.groups.name.toLowerCase()}`,
-    start + found[0].length,
+  const close = rawCloseIndex(
+    lower,
+    found.groups.name.toLowerCase(),
+    contentStart ?? start + found[0].length,
   );
 
   // Start after the "<" so the element's own tag is still parsed.
@@ -426,8 +451,13 @@ function skippedRanges(text, lower = text.toLowerCase()) {
       next = commentEnd(text, start);
       ranges.push({ end: next, start });
     } else {
-      const raw = rawContentAt(text, lower, start);
       const tag = parseTagAt(text, start);
+      const raw = rawContentAt(
+        text,
+        lower,
+        start,
+        tag && !tag.unclosed ? tag.end : undefined,
+      );
 
       if (tag) {
         interpolation = false;
@@ -477,7 +507,12 @@ function parseTags(text) {
     }
 
     const tag = parseTagAt(text, start);
-    const rawEnd = rawElementEnd(text, lower, start);
+    const rawEnd = rawElementEnd(
+      text,
+      lower,
+      start,
+      tag && !tag.unclosed ? tag.end : undefined,
+    );
     index = tag ? Math.max(tag.end, start + 1) : start + 1;
 
     if (tag) {
@@ -627,7 +662,12 @@ function scanExpression(text, start, offset) {
     const char = text[index];
 
     if (literal) {
-      if (char === "\\") {
+      if (literal.escaped) {
+        if (char === "\\" && text[index + 1] === literal.quote) {
+          literal = null;
+          index += 1;
+        }
+      } else if (char === "\\") {
         index += 1;
       } else if (char === literal.quote) {
         literal = null;
@@ -636,11 +676,18 @@ function scanExpression(text, start, offset) {
       continue;
     }
 
-    if (char === "'" || char === '"' || char === "`") {
-      literal = { quote: char, start: index + 1 };
+    if (
+      char === "\\" &&
+      index + 1 < offset &&
+      (text[index + 1] === "'" || text[index + 1] === '"')
+    ) {
+      literal = { escaped: true, quote: text[index + 1], start: index + 2 };
+      index += 1;
+    } else if (char === "'" || char === '"' || char === "`") {
+      literal = { escaped: false, quote: char, start: index + 1 };
     } else if (char === "(" || char === "[" || char === "{") {
       stack.push(char);
-    } else if (CLOSERS[char] && stack.at(-1) === CLOSERS[char]) {
+    } else if (Object.hasOwn(CLOSERS, char) && stack.at(-1) === CLOSERS[char]) {
       stack.pop();
     }
   }
@@ -648,10 +695,21 @@ function scanExpression(text, start, offset) {
   return { literal, stack };
 }
 
-function literalEnd(text, start, limit, quote) {
+function literalEnd(text, start, limit, literal) {
   let index = start;
 
-  while (index < limit && text[index] !== quote) {
+  if (literal.escaped) {
+    while (
+      index < limit &&
+      !(text[index] === "\\" && text[index + 1] === literal.quote)
+    ) {
+      index += 1;
+    }
+
+    return Math.min(index, limit);
+  }
+
+  while (index < limit && text[index] !== literal.quote) {
     index += text[index] === "\\" ? 2 : 1;
   }
 
@@ -731,7 +789,7 @@ function classBindingContext(text, offset, tag, attribute) {
   }
 
   return bindingClassContext(text, offset, tag, attribute, {
-    end: literalEnd(text, offset, attribute.valueEnd, literal.quote),
+    end: literalEnd(text, offset, attribute.valueEnd, literal),
     start: literal.start,
   });
 }
@@ -822,7 +880,7 @@ function boundValueContext(text, offset, tag, attribute) {
 
     return {
       ...base,
-      end: literalEnd(text, offset, attribute.valueEnd, literal.quote),
+      end: literalEnd(text, offset, attribute.valueEnd, literal),
       prefix: text.slice(literal.start, offset),
       start: literal.start,
     };
@@ -972,7 +1030,11 @@ function importContext(text, offset) {
     .match(/^(?<rest>[^}]*)\}\s*from\s*['"](?<specifier>[^'"]+)['"]/u);
   const specifier = fromMatch?.groups.specifier ?? null;
 
-  if (specifier && !specifier.startsWith("bootstrap-ng")) {
+  if (
+    specifier &&
+    specifier !== "bootstrap-ng" &&
+    !specifier.startsWith("bootstrap-ng/")
+  ) {
     return null;
   }
 

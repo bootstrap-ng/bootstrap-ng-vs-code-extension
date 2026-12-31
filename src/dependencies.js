@@ -1,6 +1,6 @@
 "use strict";
 
-const { parse, parseTree } = require("jsonc-parser");
+const { parseTree } = require("jsonc-parser");
 
 const { translate } = require("./l10n");
 
@@ -20,7 +20,7 @@ const SECTIONS = new Set([
 ]);
 
 function alphaPattern() {
-  return /(?<![\d.])6\.0\.0-alpha\.(?<number>\d+)(?![\d.-])/gu;
+  return /(?<![\d.])6\.0\.0-alpha\.(?<number>\d+)(?![\dA-Za-z.-])/gu;
 }
 
 // A latest version past the alphas, such as 6.0.0, is newer than every alpha.
@@ -175,19 +175,12 @@ function diagnosticsIn(text, root) {
 
 function diagnoseDependencies(text) {
   const errors = [];
-
-  parse(text, errors, {
+  const root = parseTree(text, errors, {
     allowTrailingComma: true,
     disallowComments: false,
   });
 
-  if (errors.length > 0) {
-    return [];
-  }
-
-  const root = parseTree(text);
-
-  if (!root || root.type !== "object") {
+  if (errors.length > 0 || !root || root.type !== "object") {
     return [];
   }
 

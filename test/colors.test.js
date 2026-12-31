@@ -54,5 +54,11 @@ describe("colors", () => {
     assert.equal(hex("1rem"), null);
     assert.equal(hex("currentcolor"), null);
     assert.equal(hex("oklch(from var(--a) l c h / 50%)"), null);
+    assert.equal(hex("constructor"), null);
+    assert.equal(hex("toString"), null);
+    assert.equal(hex("constructor(1)"), null);
+    assert.equal(hex("rgb((255 0 0)"), null);
+    assert.equal(hex("color-mix(in srgb, #fff 120%, #000)"), null);
+    assert.equal(hex("color-mix(in srgb, #fff .%, #000)"), null);
   });
 });

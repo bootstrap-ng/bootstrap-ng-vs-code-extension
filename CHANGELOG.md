@@ -22,6 +22,17 @@
 - Fix a value ending in a backslash, such as `data-path="C:\"`, hiding the rest of the tag and the elements after it from checks, completions and hovers.
 - Fix the Bootstrap 5 tooltip and popover quick fix adding an attribute the element already has, such as a second `bsTooltip` or `placement`. Bound content such as `[title]="text"` or `[attr.data-bs-title]="text"` now moves to `[bsTooltip]`.
 - Stop offering element snippets inside comments, `<script>`, `<style>`, `{{ }}` and control flow expressions.
+- Fix `@Component` text in template literals being read as a component, and function calls, comments or nested braces in component metadata hiding its `template`, `templateUrl`, `imports` or `standalone`.
+- Fix the import quick fix duplicating an inline type import, such as `import { type BsAlert }`. It now becomes a regular import, and an alias such as `type BsAlert as Alert` is kept.
+- Fix the import quick fix adding stray commas next to comments, or inside strings such as `'http://localhost'`, and using the wrong line endings in files with Windows line endings.
+- Fix the import quick fix garbling an import that follows a comment with an emoji.
+- Fix the import quick fix adding a template's directives to another component in the same file.
+- Fix completions in escaped strings, such as `[theme]="\'primary\'"` in a single-quoted template, removing the closing quote.
+- Fix `<script>`, `<style>` and `<textarea>` content ending early at text such as `</scripted>` or a closing tag inside an attribute.
+- Fix false value warnings for `true`, `false` and numbers on inputs that accept them, such as `backdrop="true"`, and for Bootstrap 5 attributes that are bound, such as `[data-bs-toggle]="tooltip"`.
+- Fix errors on values that match built-in JavaScript names, such as `data-bs-toggle="constructor"`.
+- Stop offering `ng-template` when completing `<bs`, and bootstrap-ng names in imports from other packages such as `bootstrap-ng-extra`.
+- Refresh warnings in an open template when its component file closes.
 
 ## 0.9.9 (2026-12-22)
 

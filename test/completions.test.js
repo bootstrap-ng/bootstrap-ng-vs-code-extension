@@ -336,4 +336,22 @@ export class App {}`;
     assert.ok(onUntyped.includes("bsCheck"));
     assert.ok(onUntyped.includes("bsRadio"));
   });
+
+  it("excludes attribute-hosted tags like ng-template from custom element completions", () => {
+    const items = labels(complete("<bs", 3, "html"));
+
+    assert.ok(items.includes("bs-icon"));
+    assert.equal(items.includes("ng-template"), false);
+  });
+
+  it("ignores non-matching bootstrap-ng package names and deep subpaths", () => {
+    const other = "import { Bs } from 'bootstrap-ng-extra';";
+    const deep = "import { Bs } from 'bootstrap-ng/button/extra';";
+
+    assert.deepEqual(
+      complete(other, at(other, "import { Bs"), "typescript"),
+      [],
+    );
+    assert.deepEqual(complete(deep, at(deep, "import { Bs"), "typescript"), []);
+  });
 });

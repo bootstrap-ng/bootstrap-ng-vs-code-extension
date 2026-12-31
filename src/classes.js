@@ -336,7 +336,7 @@ function colorOf(value, local, scheme) {
       return evaluateColor(local.get(name), context);
     }
 
-    const known = colors[name];
+    const known = Object.hasOwn(colors, name) ? colors[name] : null;
 
     if (!known) {
       return null;

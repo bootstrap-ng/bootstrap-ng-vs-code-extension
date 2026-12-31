@@ -178,6 +178,10 @@ describe("dependency versions", () => {
       "6.0.0-alpha.2",
     );
     assert.equal(
+      updatedSpecifier("6.0.0-alpha.1a", "bootstrap"),
+      "6.0.0-alpha.1a",
+    );
+    assert.equal(
       updatedSpecifier("16.0.0-alpha.1", "bootstrap"),
       "16.0.0-alpha.1",
     );

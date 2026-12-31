@@ -442,4 +442,60 @@ export class App {}
       );
     }
   });
+
+  it("enforces raw element closing tag boundaries and ignores closing tags inside attributes", () => {
+    const samples = [
+      '<script>const x = "</scripted>";</script><div bsAlert theme="nope"></div>',
+      '<textarea title="</textarea>"><div bsAlert theme="ignored"></div></textarea><div bsAlert theme="nope"></div>',
+    ];
+
+    for (const html of samples) {
+      const found = diagnose(html, "html");
+
+      assert.equal(found.length, 1, html);
+      assert.match(found[0].message, /theme="nope"/u, html);
+    }
+  });
+
+  it("handles prototype property names and bound data-bs attributes safely", () => {
+    assert.deepEqual(
+      diagnose('<button data-bs-toggle="constructor"></button>', "html"),
+      [],
+    );
+    assert.deepEqual(
+      diagnose('<button data-bs-toggle="toString"></button>', "html"),
+      [],
+    );
+    assert.deepEqual(
+      diagnose('<button [data-bs-toggle]="tooltip"></button>', "html"),
+      [],
+    );
+
+    const html = '<button data-bs-toggle="tooltip" toString="x">Go</button>';
+    const [hint] = diagnose(html, "html");
+
+    assert.equal(
+      applyFix(html, hint.fixes[0]),
+      '<button bsTooltip toString="x">Go</button>',
+    );
+  });
+
+  it("accepts documented boolean and numeric static values on union inputs", () => {
+    for (const html of [
+      '<dialog bsDialog backdrop="false"></dialog>',
+      '<dialog bsDialog backdrop="true"></dialog>',
+      '<div bsMenu autoClose="false"></div>',
+      '<ul bsListGroup horizontal="true"></ul>',
+      '<select bsFormControl size="5"></select>',
+      '<input bsFormControl size="20" />',
+    ]) {
+      assert.deepEqual(diagnose(html, "html"), [], html);
+    }
+
+    assert.equal(
+      diagnose(`<dialog bsDialog [backdrop]="'false'"></dialog>`, "html")
+        .length,
+      1,
+    );
+  });
 });

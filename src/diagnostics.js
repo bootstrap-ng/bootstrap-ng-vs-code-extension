@@ -157,6 +157,37 @@ function valueFixes(target, values) {
   }));
 }
 
+function own(record, key) {
+  return record &&
+    key !== null &&
+    key !== undefined &&
+    Object.hasOwn(record, key)
+    ? record[key]
+    : undefined;
+}
+
+function acceptsNumber(type) {
+  return /(?:^|\|)\s*number\s*(?:\||$)/u.test(type);
+}
+
+function valueMatchesInput(target, input) {
+  const lower = target.value.toLowerCase();
+
+  if (input.values.some((item) => item.toLowerCase() === lower)) {
+    return true;
+  }
+
+  if (!target.isStatic) {
+    return false;
+  }
+
+  if (input.boolean && (lower === "true" || lower === "false")) {
+    return true;
+  }
+
+  return acceptsNumber(input.type) && /^-?(?:\d+\.?\d*|\.\d+)$/u.test(lower);
+}
+
 /*
  * A property binding whose expression is one string literal, such as
  * [theme]="'primray'". The quote may be escaped when the template is itself a
@@ -184,6 +215,7 @@ function boundLiteral(attribute) {
 
   return {
     end: start + match.groups.inner.length,
+    isStatic: false,
     label: `[${attribute.name}]`,
     quoted: `'${match.groups.inner}'`,
     start,
@@ -206,6 +238,7 @@ function enumTarget(attribute) {
 
   return {
     end: attribute.valueEnd,
+    isStatic: true,
     label: attribute.name,
     quoted: attribute.value,
     start: attribute.valueStart,
@@ -231,11 +264,7 @@ function invalidTarget(input, target) {
     );
   }
 
-  const value = target.value.toLowerCase();
-
-  return input.values.some((item) => item.toLowerCase() === value)
-    ? null
-    : { ...target, fixable: true };
+  return valueMatchesInput(target, input) ? null : { ...target, fixable: true };
 }
 
 function enumDiagnostic(attribute, directives, templateLiteral) {
@@ -373,13 +402,16 @@ function attributeText(name, attribute) {
 }
 
 function dataApiFixes(html, tag, attribute) {
-  const directive = SAME_ELEMENT_FIXES[attribute.name]?.[attribute.value];
+  const directive = own(
+    own(SAME_ELEMENT_FIXES, attribute.name),
+    attribute.value,
+  );
 
   if (!directive) {
     return [];
   }
 
-  const moves = CONTENT_ATTRIBUTES[attribute.value] ?? {};
+  const moves = own(CONTENT_ATTRIBUTES, attribute.value) ?? {};
   const present = new Set(tag.attributes.map((item) => item.name));
   const edits = [];
   const added = new Map();
@@ -387,7 +419,7 @@ function dataApiFixes(html, tag, attribute) {
   for (const other of tag.attributes) {
     // `[attr.data-bs-title]` sets the same attribute as `data-bs-title`.
     const source = other.name.replace(/^attr\./u, "");
-    const target = moves[source];
+    const target = own(moves, source);
     const bound = other.rawName === `[${other.name}]`;
 
     if (!target || (!bound && !isStaticAttribute(other)) || !other.value) {
@@ -436,11 +468,15 @@ function dataApiFixes(html, tag, attribute) {
 }
 
 function dataApiDiagnostic(html, tag, attribute) {
+  if (!isStaticAttribute(attribute)) {
+    return null;
+  }
+
   const replacements =
     attribute.name === "data-bs-toggle" ? TOGGLE_REPLACEMENTS : null;
   const dismissals =
     attribute.name === "data-bs-dismiss" ? DISMISS_REPLACEMENTS : null;
-  const replacement = (replacements ?? dismissals)?.[attribute.value];
+  const replacement = own(replacements ?? dismissals, attribute.value);
 
   if (!replacement) {
     return null;

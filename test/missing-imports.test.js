@@ -543,4 +543,44 @@ export class Page {}
       fs.rmSync(root, { force: true, recursive: true });
     }
   });
+
+  it("ignores commented-out standalone: false, templateUrl, and inert class declarations", () => {
+    const source = `import { Component } from '@angular/core';
+/*
+class BsAlert {}
+*/
+
+@Component({
+  // standalone: false,
+  // templateUrl: './old.html',
+  selector: 'app-root',
+  imports: [BsAlert],
+  template: \`<div bsAlert></div>\`,
+})
+export class App {}
+`;
+
+    assert.deepEqual(
+      missingInlineImports(source).map((item) => item.name),
+      ["BsAlert"],
+    );
+  });
+
+  it("flags directives that are only imported with an inline type modifier", () => {
+    const source = `import { Component } from '@angular/core';
+import { type BsAlert } from 'bootstrap-ng';
+
+@Component({
+  selector: 'app-root',
+  imports: [BsAlert],
+  template: \`<div bsAlert></div>\`,
+})
+export class App {}
+`;
+
+    assert.deepEqual(
+      missingInlineImports(source).map((item) => item.name),
+      ["BsAlert"],
+    );
+  });
 });

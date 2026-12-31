@@ -46,6 +46,10 @@ const SELECTOR = [
   { language: "typescript", scheme: "untitled" },
 ];
 
+function inNodeModules(fsPath) {
+  return /(?:^|[/\\])node_modules(?:[/\\]|$)/u.test(fsPath);
+}
+
 function isSupported(document) {
   if (document.languageId !== "html" && document.languageId !== "typescript") {
     return false;
@@ -55,7 +59,7 @@ function isSupported(document) {
     return false;
   }
 
-  return !document.uri.fsPath.includes("node_modules");
+  return !inNodeModules(document.uri.fsPath);
 }
 
 function readOptions() {
@@ -217,8 +221,7 @@ function isPackageUri(uri) {
   }
 
   return (
-    uri.path.split("/").at(-1) === "package.json" &&
-    !uri.fsPath.includes("node_modules")
+    uri.path.split("/").at(-1) === "package.json" && !inNodeModules(uri.fsPath)
   );
 }
 
@@ -304,15 +307,17 @@ function watchDiagnostics(context, collection) {
     cancel(document);
     refreshDiagnostics(collection, document);
   };
-  const refresh = (document) => {
-    refreshOne(document);
-
+  const refreshSibling = (document) => {
     const template = siblingPath(document, ".ts", ".html");
     const open = template ? openDocumentAt(template) : null;
 
     if (open) {
       refreshOne(open);
     }
+  };
+  const refresh = (document) => {
+    refreshOne(document);
+    refreshSibling(document);
   };
   // Diagnose once typing pauses rather than on every keystroke.
   const schedule = (document) => {
@@ -364,6 +369,7 @@ function watchDiagnostics(context, collection) {
       }
 
       collection.delete(document.uri);
+      refreshSibling(document);
     }),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (!event.affectsConfiguration("bootstrap-ng")) {
@@ -516,9 +522,9 @@ async function componentDocument(document) {
     return document;
   }
 
-  const sibling = document.uri.fsPath.replace(/\.html$/u, ".ts");
+  const sibling = siblingPath(document, ".html", ".ts");
 
-  if (sibling === document.uri.fsPath) {
+  if (!sibling) {
     return null;
   }
 

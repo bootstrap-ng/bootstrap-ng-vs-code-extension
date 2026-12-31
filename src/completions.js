@@ -428,6 +428,10 @@ function tagCompletions(context) {
   const items = [];
 
   for (const symbol of index.symbols) {
+    if (symbol.attributes.length > 0) {
+      continue;
+    }
+
     for (const tag of symbol.tags) {
       if (!tag.includes("-") || seen.has(tag)) {
         continue;
@@ -516,7 +520,7 @@ function entryFilter(specifier) {
     return null;
   }
 
-  const match = specifier.match(/^bootstrap-ng\/(?<entry>[^/'"]+)/u);
+  const match = specifier.match(/^bootstrap-ng\/(?<entry>[^/'"]+)$/u);
 
   return match ? match.groups.entry : false;
 }

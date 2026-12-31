@@ -169,4 +169,82 @@ export class Demo {}
 
     assert.match(fixed, /template: "<button bsTooltip=\\"Hi\\">x<\/button>"/u);
   });
+
+  it("ignores @Component inside unrelated template literals", () => {
+    const source = `const doc = \`@Component({ template: '<div bsAlert theme="bad"></div>' })\`;
+
+@Component({
+  imports: [],
+  template: '<div bsAlert theme="primray"></div>',
+})
+export class Demo {}
+`;
+    const ranges = componentTemplateRanges(source);
+    const found = diagnose(source, "typescript");
+
+    assert.equal(ranges.length, 1);
+    assert.equal(ranges[0].content, '<div bsAlert theme="primray"></div>');
+    assert.deepEqual(found.map((item) => item.code).sort(), [
+      "invalid-value",
+      "missing-import",
+    ]);
+  });
+
+  it("skips metadata function calls and braces inside template literal expressions", () => {
+    const source = `@Component({
+  providers: makeProviders({ template: '<wrong>' }, { imports: [BsAlert] }),
+  template: \`<div class="\${ok ? '}' : ''}" bsAlert theme="primray"></div>\`,
+})
+export class Demo {}
+`;
+    const ranges = componentTemplateRanges(source);
+    const found = diagnose(source, "typescript", { validateImports: false });
+
+    assert.equal(ranges.length, 1);
+    assert.equal(found.length, 1);
+    assert.equal(source.slice(found[0].start, found[0].end), "primray");
+  });
+
+  it("keeps escaped quotes intact when completing inside single-quoted templates", () => {
+    const bound = `@Component({ template: '<button bsButton [theme]="\\'pri\\'"></button>' }) export class A {}`;
+    const offset = bound.indexOf("pri") + 3;
+    const primary = complete(bound, offset, "typescript").find(
+      (item) => item.label === "primary",
+    );
+
+    assert.ok(primary);
+    assert.equal(bound.slice(primary.start, primary.end), "pri");
+    assert.equal(
+      bound.slice(0, primary.start) +
+        primary.insertText +
+        bound.slice(primary.end),
+      `@Component({ template: '<button bsButton [theme]="\\'primary\\'"></button>' }) export class A {}`,
+    );
+
+    const ngClass = `@Component({ template: '<div [ngClass]="{ \\'d-flex\\': cont }"></div>' }) export class A {}`;
+
+    assert.deepEqual(
+      complete(ngClass, ngClass.indexOf("cont") + 4, "typescript"),
+      [],
+    );
+  });
+
+  it("finds components after regexes that contain quotes or backticks", () => {
+    for (const before of [
+      "const clean = (s) => s.replace(/`/g, '');",
+      "const clean = (s) => { return /[/`]/.test(s); };",
+      `const text = \`\${s.replace(/\`/g, '')}\`;`,
+      `const text = \`\${s.replace(/"/g, 'x')}\`;`,
+      "const half = (a + b) / 2; const text = `a / b`;",
+      "const ratio = width / height; const tick = '`';",
+      "let n = 4; const half = n++ / 2; const rest = `/`;",
+    ]) {
+      const source = `${before}
+@Component({ template: \`<div bsAlert></div>\` })
+export class App {}`;
+
+      assert.equal(componentTemplateRanges(source).length, 1, before);
+      assert.equal(missingInlineImports(source).length, 1, before);
+    }
+  });
 });

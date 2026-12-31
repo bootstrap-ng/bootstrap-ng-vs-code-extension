@@ -273,4 +273,176 @@ export class B {}
     assert.doesNotMatch(next, /BsAlert/u);
     assert.match(next, /imports: \[ BsButton \]/u);
   });
+
+  it("updates a templateUrl component even when an inline component uses the same directive", () => {
+    const source = `import { Component } from '@angular/core';
+import { BsAlert } from 'bootstrap-ng';
+
+@Component({
+  selector: 'app-a',
+  imports: [BsAlert],
+  template: \`<div bsAlert></div>\`,
+})
+export class A {}
+
+@Component({
+  selector: 'app-b',
+  imports: [],
+  templateUrl: './b.component.html',
+})
+export class B {}
+`;
+    const next = applyEdits(
+      source,
+      buildImportEdits(source, ["BsAlert"], {
+        templateFile: "b.component.html",
+      }),
+    );
+    const parts = next.split("@Component");
+
+    assert.match(parts[2], /imports: \[ BsAlert \]/u);
+  });
+
+  it("keeps trailing comments valid without inserting stray commas", () => {
+    const lineComment = `import { Component } from '@angular/core';
+import {
+  BsButton,
+  // more directives
+} from 'bootstrap-ng';
+
+@Component({
+  selector: 'app-root',
+  imports: [
+    BsButton,
+    // more directives
+  ],
+  template: \`<div bsAlert></div>\`,
+})
+export class App {}
+`;
+    const blockComment = `import { Component } from '@angular/core';
+import {
+  BsButton
+  /* multi-line
+   * comment */
+} from 'bootstrap-ng';
+
+@Component({
+  selector: 'app-root',
+  imports: [
+    BsButton,
+    /* multi-line
+     * comment */
+  ],
+  template: \`<div bsAlert></div>\`,
+})
+export class App {}
+`;
+    const nextLine = edited(lineComment);
+    const nextBlock = edited(blockComment);
+
+    assert.doesNotMatch(nextLine, /,\s*,/u);
+    assert.match(
+      nextLine,
+      /imports: \[\n {4}BsButton,\n {4}\/\/ more directives\n {4}BsAlert,\n {2}\]/u,
+    );
+    assert.doesNotMatch(nextBlock, /\*\/,/u);
+    assert.match(
+      nextBlock,
+      /BsButton,\n {2}\/\* multi-line\n {3}\* comment \*\/\n {2}BsAlert,/u,
+    );
+  });
+
+  it("promotes inline type imports to value imports instead of duplicating them", () => {
+    const source = `import { Component } from '@angular/core';
+import { type BsAlert, BsButton } from 'bootstrap-ng';
+
+@Component({
+  selector: 'app-root',
+  imports: [BsButton],
+  template: \`<div bsAlert></div>\`,
+})
+export class App {}
+`;
+    const next = edited(source);
+
+    assert.match(next, /import \{ BsAlert, BsButton \} from 'bootstrap-ng';/u);
+    assert.match(next, /imports: \[ BsButton, BsAlert \]/u);
+  });
+
+  it("preserves CRLF line endings when inserting a new import statement", () => {
+    const source = [
+      "import { Component } from '@angular/core';",
+      "",
+      "@Component({",
+      "  selector: 'app-root',",
+      "  imports: [],",
+      "  template: `<div bsAlert></div>`,",
+      "})",
+      "export class App {}",
+      "",
+    ].join("\r\n");
+    const next = edited(source);
+
+    assert.ok(
+      next.startsWith(
+        "import { Component } from '@angular/core';\r\nimport { BsAlert } from 'bootstrap-ng';\r\n\r\n@Component",
+      ),
+      JSON.stringify(next),
+    );
+  });
+
+  it("uses the local name of an aliased type import it promotes", () => {
+    for (const entry of ["bootstrap-ng", "bootstrap-ng/alert"]) {
+      const next = edited(
+        INLINE.replace(
+          "{ BsButton } from 'bootstrap-ng'",
+          `{ type BsAlert as Alert } from '${entry}'`,
+        ),
+      );
+
+      assert.ok(next.includes(`import { BsAlert as Alert } from '${entry}';`));
+      assert.match(next, /imports: \[ BsButton, Alert \]/u);
+    }
+  });
+
+  it("promotes the type import itself, not a comment that mentions it", () => {
+    const next = edited(
+      INLINE.replace("{ BsButton }", "{ /* type BsAlert */ type BsAlert }"),
+    );
+
+    assert.ok(next.includes("import { /* type BsAlert */ BsAlert } from"));
+  });
+
+  it("does not read comment markers in strings or regexes as comments", () => {
+    for (const entry of [
+      "forwardRef(() => load('/*'))",
+      "load('http://localhost')",
+      "load(/[/*]/)",
+    ]) {
+      const next = edited(
+        INLINE.replace("imports: [BsButton]", `imports: [${entry}]`),
+      );
+
+      assert.ok(next.includes(`imports: [ ${entry}, BsAlert ]`), next);
+    }
+  });
+
+  it("finds classes declared after a regex that contains a backtick", () => {
+    const source = INLINE.replace(
+      "@Component",
+      "const tick = /`/g;\nclass BsAlert {}\nconst other = /`/g;\n\n@Component",
+    );
+
+    assert.ok(edited(source).includes("import { BsButton } from"));
+    assert.match(edited(source), /imports: \[ BsButton, BsAlert \]/u);
+  });
+
+  it("edits the right place after an emoji in a comment", () => {
+    const next = edited(`// \u{1F680} launch\n${INLINE}`);
+
+    assert.ok(
+      next.includes("import { BsButton, BsAlert } from 'bootstrap-ng';"),
+    );
+  });
 });
